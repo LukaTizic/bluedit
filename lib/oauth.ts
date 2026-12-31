@@ -1,9 +1,10 @@
-import mongoose, { ClientSession } from "mongoose";
+import { ClientSession } from "mongoose";
 import slugify from "slugify";
 
 import { Account, User } from "@/database";
 
 import dbConnect from "./mongoose";
+import { inTransaction } from "./transaction";
 import { SignInWithOAuthSchema } from "./validations";
 
 const getAvailableUsername = async (name: string, session: ClientSession) => {
@@ -26,7 +27,7 @@ export async function syncOAuthUser(params: SignInWithOAuthParams) {
 
   await dbConnect();
 
-  await mongoose.connection.transaction(async (session) => {
+  await inTransaction(async (session) => {
     const existingAccount = await Account.findOne({
       provider,
       providerAccountId,

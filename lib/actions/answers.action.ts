@@ -1,6 +1,5 @@
 "use server";
 
-import mongoose from "mongoose";
 import { revalidatePath } from "next/cache";
 
 import ROUTES from "@/constants/routes";
@@ -9,6 +8,7 @@ import Answer, { IAnswerDoc } from "@/database/answer.model";
 
 import action from "../handlers/action";
 import handleError from "../handlers/error";
+import { inTransaction } from "../transaction";
 import { ForbiddenError, NotFoundError } from "../http-errors";
 import {
   changeReputation,
@@ -37,42 +37,41 @@ export async function createAnswer(
   const { content, questionId } = validationResult.params!;
   const userId = validationResult.session!.user!.id!;
 
-  const session = await mongoose.startSession();
-  session.startTransaction();
-
   try {
-    const question = await Question.findById(questionId).session(session);
+    const newAnswer = await inTransaction(async (session) => {
+      const question = await Question.findById(questionId).session(session);
 
-    if (!question) throw new NotFoundError("Question");
+      if (!question) throw new NotFoundError("Question");
 
-    const [newAnswer] = await Answer.create(
-      [
+      const [newAnswer] = await Answer.create(
+        [
+          {
+            author: userId,
+            question: questionId,
+            content,
+          },
+        ],
+        { session }
+      );
+
+      if (!newAnswer) throw new Error("Failed to create answer");
+
+      question.answers += 1;
+      await question.save({ session });
+
+      await recordInteraction(
         {
-          author: userId,
-          question: questionId,
-          content,
+          user: userId,
+          action: "post",
+          actionId: newAnswer._id,
+          actionType: "answer",
         },
-      ],
-      { session }
-    );
+        session
+      );
+      await changeReputation(userId, REPUTATION.POST, session);
 
-    if (!newAnswer) throw new Error("Failed to create answer");
-
-    question.answers += 1;
-    await question.save({ session });
-
-    await recordInteraction(
-      {
-        user: userId,
-        action: "post",
-        actionId: newAnswer._id,
-        actionType: "answer",
-      },
-      session
-    );
-    await changeReputation(userId, REPUTATION.POST, session);
-
-    await session.commitTransaction();
+      return newAnswer;
+    });
 
     revalidatePath(ROUTES.QUESTION(questionId));
 
@@ -81,10 +80,7 @@ export async function createAnswer(
       data: JSON.parse(JSON.stringify(newAnswer)),
     };
   } catch (error) {
-    await session.abortTransaction();
     return handleError(error) as ErrorResponse;
-  } finally {
-    await session.endSession();
   }
 }
 
@@ -174,7 +170,7 @@ export async function deleteAnswer(
   try {
     let questionId = "";
 
-    await mongoose.connection.transaction(async (session) => {
+    await inTransaction(async (session) => {
       const answer = await Answer.findById(answerId).session(session);
 
       if (!answer) throw new NotFoundError("Answer");

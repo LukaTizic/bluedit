@@ -1,6 +1,5 @@
 "use server";
 
-import mongoose from "mongoose";
 import { revalidatePath } from "next/cache";
 
 import ROUTES from "@/constants/routes";
@@ -8,6 +7,7 @@ import { Answer, Question, Vote } from "@/database";
 
 import action from "../handlers/action";
 import handleError from "../handlers/error";
+import { inTransaction } from "../transaction";
 import { NotFoundError } from "../http-errors";
 import {
   changeReputation,
@@ -35,7 +35,7 @@ export async function createVote(
   try {
     let questionId = targetId;
 
-    await mongoose.connection.transaction(async (session) => {
+    await inTransaction(async (session) => {
       const target =
         targetType === "question"
           ? await Question.findById(targetId).session(session)

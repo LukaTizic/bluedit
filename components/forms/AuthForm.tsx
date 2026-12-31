@@ -24,7 +24,6 @@ import {
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
 import ROUTES from "@/constants/routes";
-import { useRouter } from "next/navigation";
 
 interface AuthFormProps<T extends FieldValues> {
   schema: ZodType<T>;
@@ -39,25 +38,21 @@ const AuthForm = <T extends FieldValues>({
   formType,
   onSubmit,
 }: AuthFormProps<T>) => {
-  const router = useRouter();
-
   const form = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
     defaultValues: defaultValues as DefaultValues<T>,
   });
 
   const handleSubmit: SubmitHandler<T> = async (data) => {
-    const result = (await onSubmit(data)) as ActionResponse;
+    const result = await onSubmit(data).catch((): ActionResponse => ({
+      success: false,
+      error: { message: "Something went wrong. Please try again." },
+    }));
 
     if (result?.success) {
-      toast("Success", {
-        description:
-          formType === "SIGN_IN"
-            ? "Signed in successfully"
-            : "Signed up successfully",
-      });
-
-      router.push(ROUTES.HOME);
+      // A full page load, because the session provider in the root layout only
+      // reads the new session when it is rendered from scratch.
+      window.location.assign(ROUTES.HOME);
     } else {
       toast.error(`${formType === "SIGN_IN" ? "Sign in" : "Sign up"} failed`, {
         description: result?.error?.message,

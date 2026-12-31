@@ -38,7 +38,12 @@ const dbConnect = async (): Promise<Mongoose> => {
       .connect(MONGODB_URI, {
         dbName: "Bluedit",
       })
-      .then((result) => {
+      .then(async (result) => {
+        // Creates the collections and indexes. On a new database that would
+        // otherwise run next to the first sign-up and make its transaction fail.
+        await Promise.allSettled(
+          Object.values(result.models).map((model) => model.init())
+        );
         logger.info("Connected to MongoDB");
         return result;
       })

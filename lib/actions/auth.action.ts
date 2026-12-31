@@ -1,7 +1,6 @@
 "use server";
 
 import bcrypt from "bcryptjs";
-import mongoose from "mongoose";
 import { AuthError } from "next-auth";
 
 import ROUTES from "@/constants/routes";
@@ -11,6 +10,7 @@ import User from "@/database/user.model";
 
 import action from "../handlers/action";
 import handleError from "../handlers/error";
+import { inTransaction } from "../transaction";
 import { RequestError, UnauthorizedError } from "../http-errors";
 import { SignInSchema, SignUpSchema } from "../validations";
 
@@ -25,48 +25,43 @@ export async function signUpWithCredentials(
 
   const { name, username, email, password } = validationResult.params!;
 
-  const session = await mongoose.startSession();
-  session.startTransaction();
-
   try {
-    const existingUser = await User.findOne({ email }).session(session);
+    await inTransaction(async (session) => {
+      const existingUser = await User.findOne({ email }).session(session);
 
-    if (existingUser) {
-      throw new RequestError(409, "User already exists");
-    }
+      if (existingUser) {
+        throw new RequestError(409, "User already exists");
+      }
 
-    const existingUsername = await User.findOne({ username }).session(session);
+      const existingUsername = await User.findOne({ username }).session(
+        session
+      );
 
-    if (existingUsername) {
-      throw new RequestError(409, "Username already exists");
-    }
+      if (existingUsername) {
+        throw new RequestError(409, "Username already exists");
+      }
 
-    const hashedPassword = await bcrypt.hash(password, 12);
+      const hashedPassword = await bcrypt.hash(password, 12);
 
-    const [newUser] = await User.create([{ username, name, email }], {
-      session,
+      const [newUser] = await User.create([{ username, name, email }], {
+        session,
+      });
+
+      await Account.create(
+        [
+          {
+            userId: newUser._id,
+            name,
+            provider: "credentials",
+            providerAccountId: email,
+            password: hashedPassword,
+          },
+        ],
+        { session }
+      );
     });
-
-    await Account.create(
-      [
-        {
-          userId: newUser._id,
-          name,
-          provider: "credentials",
-          providerAccountId: email,
-          password: hashedPassword,
-        },
-      ],
-      { session }
-    );
-
-    await session.commitTransaction();
   } catch (error) {
-    await session.abortTransaction();
-
     return handleError(error) as ErrorResponse;
-  } finally {
-    await session.endSession();
   }
 
   return signInWithCredentials({ email, password });

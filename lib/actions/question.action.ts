@@ -12,6 +12,7 @@ import Tag, { ITagDoc } from "@/database/tag.model";
 
 import action from "../handlers/action";
 import handleError from "../handlers/error";
+import { inTransaction } from "../transaction";
 import { ForbiddenError, NotFoundError } from "../http-errors";
 import {
   changeReputation,
@@ -79,65 +80,61 @@ export async function createQuestion(
   const tags = uniqueTags(validationResult.params!.tags);
   const userId = validationResult.session!.user!.id!;
 
-  const session = await mongoose.startSession();
-  session.startTransaction();
-
   try {
-    const [question] = await Question.create(
-      [{ title, content, author: userId }],
-      { session }
-    );
-
-    if (!question) {
-      throw new Error("Failed to create question");
-    }
-
-    const tagIds: mongoose.Types.ObjectId[] = [];
-    const tagQuestionDocuments = [];
-
-    for (const tag of tags) {
-      const existingTag = await Tag.findOneAndUpdate(
-        { name: { $regex: new RegExp(`^${escapeRegex(tag)}$`, "i") } },
-        { $setOnInsert: { name: tag }, $inc: { questions: 1 } },
-        { upsert: true, new: true, session }
+    const question = await inTransaction(async (session) => {
+      const [question] = await Question.create(
+        [{ title, content, author: userId }],
+        { session }
       );
 
-      tagIds.push(existingTag._id);
-      tagQuestionDocuments.push({
-        tag: existingTag._id,
-        question: question._id,
-      });
-    }
+      if (!question) {
+        throw new Error("Failed to create question");
+      }
 
-    await TagQuestion.insertMany(tagQuestionDocuments, { session });
+      const tagIds: mongoose.Types.ObjectId[] = [];
+      const tagQuestionDocuments = [];
 
-    await Question.findByIdAndUpdate(
-      question._id,
-      { $push: { tags: { $each: tagIds } } },
-      { session }
-    );
+      for (const tag of tags) {
+        const existingTag = await Tag.findOneAndUpdate(
+          { name: { $regex: new RegExp(`^${escapeRegex(tag)}$`, "i") } },
+          { $setOnInsert: { name: tag }, $inc: { questions: 1 } },
+          { upsert: true, new: true, session }
+        );
 
-    await recordInteraction(
-      {
-        user: userId,
-        action: "post",
-        actionId: question._id,
-        actionType: "question",
-      },
-      session
-    );
-    await changeReputation(userId, REPUTATION.POST, session);
+        tagIds.push(existingTag._id);
+        tagQuestionDocuments.push({
+          tag: existingTag._id,
+          question: question._id,
+        });
+      }
 
-    await session.commitTransaction();
+      await TagQuestion.insertMany(tagQuestionDocuments, { session });
+
+      await Question.findByIdAndUpdate(
+        question._id,
+        { $push: { tags: { $each: tagIds } } },
+        { session }
+      );
+
+      await recordInteraction(
+        {
+          user: userId,
+          action: "post",
+          actionId: question._id,
+          actionType: "question",
+        },
+        session
+      );
+      await changeReputation(userId, REPUTATION.POST, session);
+
+      return question;
+    });
 
     revalidatePath(ROUTES.HOME);
 
     return { success: true, data: JSON.parse(JSON.stringify(question)) };
   } catch (error) {
-    await session.abortTransaction();
     return handleError(error) as ErrorResponse;
-  } finally {
-    await session.endSession();
   }
 }
 
@@ -158,98 +155,95 @@ export async function editQuestion(
   const tags = uniqueTags(validationResult.params!.tags);
   const userId = validationResult?.session?.user?.id;
 
-  const session = await mongoose.startSession();
-  session.startTransaction();
-
   try {
-    const question = await Question.findById(questionId)
-      .populate("tags")
-      .session(session);
+    const question = await inTransaction(async (session) => {
+      const question = await Question.findById(questionId)
+        .populate("tags")
+        .session(session);
 
-    if (!question) {
-      throw new NotFoundError("Question");
-    }
-
-    if (question.author.toString() !== userId) {
-      throw new ForbiddenError("You can only edit your own questions.");
-    }
-
-    if (question.title !== title || question.content !== content) {
-      question.title = title;
-      question.content = content;
-      await question.save({ session });
-    }
-
-    const tagsToAdd = tags.filter(
-      (tag) =>
-        !question.tags.some(
-          (t: ITagDoc) => t.name.toLowerCase() === tag.toLowerCase()
-        )
-    );
-
-    const tagsToRemove = question.tags.filter(
-      (tag: ITagDoc) =>
-        !tags.some((t) => t.toLowerCase() === tag.name.toLowerCase())
-    );
-
-    const newTagDocuments = [];
-
-    if (tagsToAdd.length > 0) {
-      for (const tag of tagsToAdd) {
-        const existingTag = await Tag.findOneAndUpdate(
-          { name: { $regex: `^${escapeRegex(tag)}$`, $options: "i" } },
-          { $setOnInsert: { name: tag }, $inc: { questions: 1 } },
-          { upsert: true, new: true, session }
-        );
-
-        if (existingTag) {
-          newTagDocuments.push({
-            tag: existingTag._id,
-            question: questionId,
-          });
-
-          question.tags.push(existingTag._id);
-        }
+      if (!question) {
+        throw new NotFoundError("Question");
       }
-    }
 
-    if (tagsToRemove.length > 0) {
-      const tagIdsToRemove = tagsToRemove.map((tag: ITagDoc) => tag._id);
+      if (question.author.toString() !== userId) {
+        throw new ForbiddenError("You can only edit your own questions.");
+      }
 
-      await Tag.updateMany(
-        { _id: { $in: tagIdsToRemove } },
-        { $inc: { questions: -1 } },
-        { session }
-      );
+      if (question.title !== title || question.content !== content) {
+        question.title = title;
+        question.content = content;
+        await question.save({ session });
+      }
 
-      await TagQuestion.deleteMany(
-        { tag: { $in: tagIdsToRemove }, question: questionId },
-        { session }
-      );
-
-      question.tags = question.tags.filter(
-        (tag: mongoose.Types.ObjectId) =>
-          !tagIdsToRemove.some((id: mongoose.Types.ObjectId) =>
-            id.equals(tag._id)
+      const tagsToAdd = tags.filter(
+        (tag) =>
+          !question.tags.some(
+            (t: ITagDoc) => t.name.toLowerCase() === tag.toLowerCase()
           )
       );
-    }
 
-    if (newTagDocuments.length > 0) {
-      await TagQuestion.insertMany(newTagDocuments, { session });
-    }
+      const tagsToRemove = question.tags.filter(
+        (tag: ITagDoc) =>
+          !tags.some((t) => t.toLowerCase() === tag.name.toLowerCase())
+      );
 
-    await question.save({ session });
-    await session.commitTransaction();
+      const newTagDocuments = [];
+
+      if (tagsToAdd.length > 0) {
+        for (const tag of tagsToAdd) {
+          const existingTag = await Tag.findOneAndUpdate(
+            { name: { $regex: `^${escapeRegex(tag)}$`, $options: "i" } },
+            { $setOnInsert: { name: tag }, $inc: { questions: 1 } },
+            { upsert: true, new: true, session }
+          );
+
+          if (existingTag) {
+            newTagDocuments.push({
+              tag: existingTag._id,
+              question: questionId,
+            });
+
+            question.tags.push(existingTag._id);
+          }
+        }
+      }
+
+      if (tagsToRemove.length > 0) {
+        const tagIdsToRemove = tagsToRemove.map((tag: ITagDoc) => tag._id);
+
+        await Tag.updateMany(
+          { _id: { $in: tagIdsToRemove } },
+          { $inc: { questions: -1 } },
+          { session }
+        );
+
+        await TagQuestion.deleteMany(
+          { tag: { $in: tagIdsToRemove }, question: questionId },
+          { session }
+        );
+
+        question.tags = question.tags.filter(
+          (tag: mongoose.Types.ObjectId) =>
+            !tagIdsToRemove.some((id: mongoose.Types.ObjectId) =>
+              id.equals(tag._id)
+            )
+        );
+      }
+
+      if (newTagDocuments.length > 0) {
+        await TagQuestion.insertMany(newTagDocuments, { session });
+      }
+
+      await question.save({ session });
+
+      return question;
+    });
 
     revalidatePath(ROUTES.QUESTION(questionId));
 
     return { success: true, data: JSON.parse(JSON.stringify(question)) };
   } catch (error) {
-    await session.abortTransaction();
     return handleError(error) as ErrorResponse;
-  } finally {
-    await session.endSession();
   }
 }
 
@@ -420,7 +414,7 @@ export async function deleteQuestion(
   const userId = validationResult.session!.user!.id!;
 
   try {
-    await mongoose.connection.transaction(async (session) => {
+    await inTransaction(async (session) => {
       const question = await Question.findById(questionId).session(session);
 
       if (!question) throw new NotFoundError("Question");
