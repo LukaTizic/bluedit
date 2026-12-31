@@ -47,7 +47,7 @@ export const sidebarLinks = [
   },
   {
     icon: ExternalLink,
-    route: "https://github.com/LukaTizic",
-    label: "Semper",
+    route: "https://semperor.dev",
+    label: "Semperor",
   },
 ];
