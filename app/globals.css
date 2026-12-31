@@ -588,3 +588,18 @@ button:focus-visible {
   outline: 2px solid var(--color-primary-500);
   outline-offset: 2px;
 }
+
+/* Moves fast at first and then slows down, but never looks finished. */
+.navigation-progress {
+  transform-origin: left;
+  animation: navigation-progress 8s cubic-bezier(0.1, 0.7, 0.2, 1) forwards;
+}
+
+@keyframes navigation-progress {
+  from {
+    transform: scaleX(0.08);
+  }
+  to {
+    transform: scaleX(0.95);
+  }
+}

@@ -10,6 +10,7 @@ import {
   SelectContent,
   SelectGroup,
 } from "@/components/ui/select";
+import { startNavigationProgress } from "@/lib/navigation-progress";
 import { formUrlQuery } from "@/lib/url";
 import { cn } from "@/lib/utils";
 
@@ -41,6 +42,7 @@ const CommonFilter = ({
       value,
     });
 
+    startNavigationProgress();
     router.push(newUrl, { scroll: false });
   };
 

@@ -6,7 +6,9 @@ import { ThemeProvider } from "next-themes";
 import { Toaster } from "sonner";
 import { SessionProvider } from "next-auth/react";
 import { auth } from "@/auth";
-import { ReactNode } from "react";
+import { ReactNode, Suspense } from "react";
+
+import NavigationProgress from "@/components/navigation/NavigationProgress";
 
 // faster loads
 const inter = localFont({
@@ -44,6 +46,9 @@ const RootLayout = async ({ children }: { children: ReactNode }) => {
       <body
         className={`${inter.className} ${spaceGrotesk.variable}  antialiased`}
       >
+        <Suspense fallback={null}>
+          <NavigationProgress />
+        </Suspense>
         {/* The provider only reads the session once, so it needs a new key when
             the user signs in or out without a page reload. */}
         <SessionProvider key={session?.user?.id} session={session}>

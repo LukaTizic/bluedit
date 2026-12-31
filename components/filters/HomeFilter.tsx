@@ -1,8 +1,9 @@
 "use client";
 
 import { useSearchParams, useRouter } from "next/navigation";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
+import { startNavigationProgress } from "@/lib/navigation-progress";
 import { formUrlQuery, removeKeysFromUrlQuery } from "@/lib/url";
 import { cn } from "@/lib/utils";
 
@@ -21,6 +22,9 @@ const HomeFilter = () => {
   const searchParams = useSearchParams();
   const filterParams = searchParams.get("filter");
   const [active, setActive] = useState(filterParams || "");
+
+  // The filter can also change without a click here, for example with "Home".
+  useEffect(() => setActive(filterParams || ""), [filterParams]);
 
   const handleTypeClick = (filter: string) => {
     let newUrl = "";
@@ -42,6 +46,7 @@ const HomeFilter = () => {
       });
     }
 
+    startNavigationProgress();
     router.push(newUrl, { scroll: false });
   };
 
@@ -53,6 +58,7 @@ const HomeFilter = () => {
       keysToRemove: ["filter"],
     });
 
+    startNavigationProgress();
     router.push(newUrl, { scroll: false });
   };
 

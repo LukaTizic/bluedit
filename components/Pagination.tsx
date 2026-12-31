@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 
+import { startNavigationProgress } from "@/lib/navigation-progress";
 import { formUrlQuery } from "@/lib/url";
 import { cn } from "@/lib/utils";
 
@@ -20,6 +21,7 @@ const Pagination = ({ page, isNext, containerClasses }: Props) => {
   if (page === 1 && !isNext) return null;
 
   const goTo = (value: number) => {
+    startNavigationProgress();
     router.push(
       formUrlQuery({
         params: searchParams.toString(),

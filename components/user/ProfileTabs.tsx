@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ReactNode } from "react";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { startNavigationProgress } from "@/lib/navigation-progress";
 import { formUrlQuery } from "@/lib/url";
 
 interface Props {
@@ -17,6 +18,7 @@ const ProfileTabs = ({ active, children }: Props) => {
   const searchParams = useSearchParams();
 
   const handleChange = (value: string) => {
+    startNavigationProgress();
     router.push(
       formUrlQuery({ params: searchParams.toString(), key: "tab", value }),
       { scroll: false }

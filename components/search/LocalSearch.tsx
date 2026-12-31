@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { startNavigationProgress } from "@/lib/navigation-progress";
 import { formUrlQuery, removeKeysFromUrlQuery } from "@/lib/url";
 import { cn } from "@/lib/utils";
 
@@ -33,6 +34,7 @@ const LocalSearch = ({ imgSrc, placeholder, otherClasses }: Props) => {
         ? formUrlQuery({ params, key: "query", value })
         : removeKeysFromUrlQuery({ params, keysToRemove: ["query"] });
 
+      startNavigationProgress();
       router.replace(newUrl, { scroll: false });
     }, 300);
 
