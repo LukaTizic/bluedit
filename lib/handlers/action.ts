@@ -3,7 +3,11 @@ import { ZodError, ZodSchema } from "zod";
 
 import { auth } from "@/auth";
 
-import { UnauthorizedError, ValidationError } from "../http-errors";
+import {
+  RequestError,
+  UnauthorizedError,
+  ValidationError,
+} from "../http-errors";
 import dbConnect from "../mongoose";
 
 type ActionOptions<T> = {
@@ -48,7 +52,18 @@ async function action<T>({
     }
   }
 
-  await dbConnect();
+  try {
+    await dbConnect();
+  } catch (error) {
+    // The code tells a rejected login (8000 or 18) from a network problem. The
+    // full message stays in the server logs, as it can contain the address.
+    const { name, code } = error as { name?: string; code?: string | number };
+
+    return new RequestError(
+      503,
+      `The database is not available (${[name, code].filter(Boolean).join(" ")})`
+    );
+  }
 
   return { params: validatedParams, session };
 }

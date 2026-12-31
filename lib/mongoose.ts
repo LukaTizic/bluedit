@@ -43,7 +43,10 @@ const dbConnect = async (): Promise<Mongoose> => {
         return result;
       })
       .catch((error) => {
-        logger.error("Error connecting to MongoDB", error);
+        // Otherwise every later request would get this same failure back, even
+        // after the database is reachable again.
+        cached.promise = null;
+        logger.error({ err: error }, "Error connecting to MongoDB");
         throw error;
       });
   }
