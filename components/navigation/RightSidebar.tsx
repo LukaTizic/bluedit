@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 
 import ROUTES from "@/constants/routes";
@@ -15,28 +14,18 @@ const RightSidebar = async () => {
   const tags = tagData?.tags;
 
   return (
-    <aside className="custom-scrollbar background-light900_dark200 light-border sticky right-0 top-0 flex h-screen w-[350px] shrink-0 flex-col gap-6 overflow-y-auto border-l p-6 pt-36 shadow-light-300 dark:shadow-none max-xl:hidden">
+    <aside className="custom-scrollbar background-light900_dark200 light-border sticky right-0 top-0 flex h-screen w-[300px] shrink-0 flex-col gap-9 overflow-y-auto border-l p-6 pt-[100px] max-xl:hidden">
       <div>
-        <h3 className="h3-bold text-primary-500">Hot Questions</h3>
-        <div className="mt-7 flex w-full flex-col gap-[30px]">
+        <h2 className="paragraph-semibold text-dark200_light900">
+          Hot questions
+        </h2>
+        <div className="mt-4 flex w-full flex-col gap-3.5">
           {questions?.length ? (
             questions.map(({ _id, title }) => (
-              <Link
-                key={_id}
-                className="flex items-center justify-between gap-7"
-                href={ROUTES.QUESTION(_id)}
-              >
-                <p className="body-medium text-dark500_light700 line-clamp-2 break-words">
+              <Link key={_id} className="group" href={ROUTES.QUESTION(_id)}>
+                <p className="body-medium text-dark500_light700 line-clamp-2 break-words leading-5 group-hover:text-primary-500!">
                   {title}
                 </p>
-
-                <Image
-                  src="/icons/chevron-right.svg"
-                  alt=""
-                  width={20}
-                  height={20}
-                  className="invert-colors"
-                />
               </Link>
             ))
           ) : (
@@ -47,9 +36,11 @@ const RightSidebar = async () => {
         </div>
       </div>
 
-      <div className="mt-10">
-        <h3 className="h3-bold text-primary-500">Popular Tags</h3>
-        <div className="mt-7 flex flex-col gap-4">
+      <div>
+        <h2 className="paragraph-semibold text-dark200_light900">
+          Popular tags
+        </h2>
+        <div className="mt-4 flex flex-col gap-2.5">
           {tags?.length ? (
             tags.map(({ _id, name, questions }) => (
               <TagCard

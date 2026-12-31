@@ -9,6 +9,7 @@ export interface IUser {
   location?: string;
   portfolio?: string;
   reputation?: number;
+  isDemo?: boolean;
 }
 
 export interface IUserDoc extends IUser, Document {}
@@ -22,6 +23,8 @@ const UserSchema = new Schema<IUser>(
     location: { type: String },
     portfolio: { type: String },
     reputation: { type: Number, default: 0 },
+    // Sample profiles that come from scripts/seed.mjs
+    isDemo: { type: Boolean },
   },
   { timestamps: true }
 );

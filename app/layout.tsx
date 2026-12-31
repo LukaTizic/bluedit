@@ -22,9 +22,10 @@ const spaceGrotesk = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Bluedit",
+  metadataBase: new URL("https://bluedit-six.vercel.app"),
+  title: "Bluedit: questions and answers for developers",
   description:
-    "A collaborative platform where developers can ask and answer coding questions. Connect with others, exchange knowledge, and work together on solutions. Dive into topics like web and mobile development, algorithms, data structures, and much more.",
+    "Ask coding questions, get answers from other developers and save the ones that help.",
 };
 
 const RootLayout = async ({ children }: { children: ReactNode }) => {

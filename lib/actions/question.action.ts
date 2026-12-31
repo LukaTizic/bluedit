@@ -264,7 +264,7 @@ export async function getQuestion(
   try {
     const question = await Question.findById(questionId)
       .populate("tags")
-      .populate("author", "_id name image");
+      .populate("author", "_id name image isDemo");
 
     if (!question) {
       throw new NotFoundError("Question");
@@ -326,7 +326,7 @@ export async function getQuestions(
 
     const questions = await Question.find(filterQuery)
       .populate("tags", "name")
-      .populate("author", "name image")
+      .populate("author", "name image isDemo")
       .lean()
       .sort(sortCriteria)
       .skip(skip)

@@ -138,7 +138,7 @@ const QuestionForm = ({ question, isEdit = false }: Params) => {
   return (
     <Form {...form}>
       <form
-        className="flex w-full flex-col gap-10"
+        className="flex w-full flex-col gap-8"
         onSubmit={form.handleSubmit(handleCreateQuestion)}
       >
         <FormField
@@ -147,15 +147,15 @@ const QuestionForm = ({ question, isEdit = false }: Params) => {
           render={({ field }) => (
             <FormItem className="flex w-full flex-col">
               <FormLabel className="paragraph-semibold text-dark400_light800">
-                Question Title <span className="text-red-500">*</span>
+                Title <span className="text-red-500">*</span>
               </FormLabel>
               <FormControl>
                 <Input
-                  className="paragraph-regular background-light700_dark300 light-border-2 text-dark300_light700 no-focus min-h-[56px] border"
+                  className="paragraph-regular background-light700_dark300 light-border-2 text-dark300_light700 no-focus min-h-11 border"
                   {...field}
                 />
               </FormControl>
-              <FormDescription className="body-regular text-light-500">
+              <FormDescription className="body-regular text-light400_light500">
                 Be specific and imagine you&apos;re asking a question to another
                 person.
               </FormDescription>
@@ -169,7 +169,7 @@ const QuestionForm = ({ question, isEdit = false }: Params) => {
           render={({ field }) => (
             <FormItem className="flex w-full flex-col">
               <FormLabel className="paragraph-semibold text-dark400_light800">
-                Detailed explanation of your problem
+                Details
                 <span className="text-red-500">*</span>
               </FormLabel>
               <FormControl>
@@ -179,9 +179,8 @@ const QuestionForm = ({ question, isEdit = false }: Params) => {
                   editorRef={editorRef}
                 />
               </FormControl>
-              <FormDescription className="body-regular  text-light-500">
-                Introduce the problem and expand on what you&apos;ve put in the
-                title.
+              <FormDescription className="body-regular  text-light400_light500">
+                Explain the problem, what you tried and what happened instead.
               </FormDescription>
               <FormMessage />
             </FormItem>
@@ -198,7 +197,7 @@ const QuestionForm = ({ question, isEdit = false }: Params) => {
               <FormControl>
                 <div>
                   <Input
-                    className="paragraph-regular background-light700_dark300 light-border-2 text-dark300_light700 no-focus min-h-[56px] border"
+                    className="paragraph-regular background-light700_dark300 light-border-2 text-dark300_light700 no-focus min-h-11 border"
                     placeholder="Add tags..."
                     onKeyDown={(e) => handleInputKeyDown(e, field)}
                   />
@@ -209,9 +208,6 @@ const QuestionForm = ({ question, isEdit = false }: Params) => {
                           key={tag}
                           name={tag}
                           _id={tag}
-                          compact
-                          remove
-                          isButton
                           handleRemove={() => handleTagRemove(tag, field)}
                         />
                       ))}
@@ -219,7 +215,7 @@ const QuestionForm = ({ question, isEdit = false }: Params) => {
                   )}
                 </div>
               </FormControl>
-              <FormDescription className="body-regular  text-light-500">
+              <FormDescription className="body-regular  text-light400_light500">
                 Add up to 3 tags to describe what your question is about. You
                 need to press enter to add a tag.
               </FormDescription>
@@ -228,19 +224,19 @@ const QuestionForm = ({ question, isEdit = false }: Params) => {
           )}
         />
 
-        <div className="mt-16 flex justify-end">
+        <div className="flex justify-end">
           <Button
             type="submit"
             disabled={isPending}
-            className="primary-gradient w-fit !text-light-900 cursor-pointer hover:reverse-primary-gradient"
+            className="primary-gradient w-fit !text-light-900 cursor-pointer"
           >
             {isPending ? (
               <>
                 <ReloadIcon className="mr-2 size-4 animate-spin" />
-                <span>Submitting</span>
+                <span>Posting...</span>
               </>
             ) : (
-              <>{isEdit ? "Update " : "Ask a Question"}</>
+              <>{isEdit ? "Save changes" : "Post question"}</>
             )}
           </Button>
         </div>

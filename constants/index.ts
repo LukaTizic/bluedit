@@ -1,41 +1,52 @@
+import {
+  Briefcase,
+  CircleHelp,
+  ExternalLink,
+  Home,
+  Star,
+  Tag,
+  User,
+  Users,
+} from "lucide-react";
+
 export const sidebarLinks = [
   {
-    imgURL: "/icons/home.svg",
+    icon: Home,
     route: "/",
     label: "Home",
   },
   {
-    imgURL: "/icons/users.svg",
+    icon: Users,
     route: "/community",
     label: "Community",
   },
   {
-    imgURL: "/icons/star.svg",
+    icon: Star,
     route: "/collection",
     label: "Collections",
   },
   {
-    imgURL: "/icons/suitcase.svg",
+    icon: Briefcase,
     route: "/jobs",
-    label: "Find Jobs",
+    label: "Jobs",
   },
   {
-    imgURL: "/icons/tag.svg",
+    icon: Tag,
     route: "/tags",
     label: "Tags",
   },
   {
-    imgURL: "/icons/user.svg",
+    icon: User,
     route: "/profile",
     label: "Profile",
   },
   {
-    imgURL: "/icons/question.svg",
+    icon: CircleHelp,
     route: "/ask-question",
     label: "Ask a question",
   },
   {
-    imgURL: "/icons/star-red.svg",
+    icon: ExternalLink,
     route: "https://github.com/LukaTizic",
     label: "Semper",
   },

@@ -52,17 +52,17 @@ const CommonFilter = ({
       >
         <SelectTrigger
           className={cn(
-            "body-regular no-focus light-border background-light800_dark300 text-primary-500 border px-5 py-2.5",
+            "body-medium light-border text-dark400_light700 w-full rounded-lg border bg-light-900 px-4 dark:bg-dark-200",
             otherClasses
           )}
           aria-label="Filter options"
         >
           <div className="line-clamp-1 flex-1 text-left">
-            <SelectValue placeholder="Select a filter" />
+            <SelectValue placeholder="Sort by" />
           </div>
         </SelectTrigger>
 
-        <SelectContent className="text-link-100">
+        <SelectContent>
           <SelectGroup>
             {filters.map((item) => (
               <SelectItem key={item.value} value={item.value}>

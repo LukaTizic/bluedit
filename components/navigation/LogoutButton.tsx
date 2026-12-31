@@ -13,19 +13,10 @@ const LogoutButton = ({ isMobileNav = false }: { isMobileNav?: boolean }) => (
     trigger={
       <Button
         aria-label="Logout"
-        className="base-medium w-full cursor-pointer border-2 !bg-transparent px-4 py-3 hover:border-red-500"
+        className="btn-secondary body-medium text-dark300_light900 w-full cursor-pointer px-4 shadow-none"
       >
-        <LogOut
-          className={cn("size-5 text-primary-500", !isMobileNav && "lg:hidden")}
-        />
-        <span
-          className={cn(
-            "primary-text-gradient",
-            !isMobileNav && "max-lg:hidden"
-          )}
-        >
-          Logout
-        </span>
+        <LogOut className={cn("size-5", !isMobileNav && "lg:hidden")} />
+        <span className={cn(!isMobileNav && "max-lg:hidden")}>Log out</span>
       </Button>
     }
     title="Log out?"

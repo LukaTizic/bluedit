@@ -42,11 +42,11 @@ const LocalSearch = ({ imgSrc, placeholder, otherClasses }: Props) => {
   return (
     <div
       className={cn(
-        "background-light800_darkgradient flex min-h-[56px] grow items-center gap-4 rounded-[10px] px-4",
+        "bg-light-900 dark:bg-dark-200 flex light-border min-h-11 grow items-center gap-1 rounded-lg border px-3",
         otherClasses
       )}
     >
-      <Image src={imgSrc} width={24} height={24} alt="" />
+      <Image src={imgSrc} width={20} height={20} alt="" />
 
       <Input
         type="text"

@@ -155,7 +155,7 @@ export async function getUserQuestions(
 
     const questions = await Question.find({ author: userId })
       .populate("tags", "name")
-      .populate("author", "name image")
+      .populate("author", "name image isDemo")
       .sort({ createdAt: -1, _id: -1 })
       .skip(skip)
       .limit(pageSize);
@@ -188,7 +188,7 @@ export async function getUserAnswers(
     const total = await Answer.countDocuments({ author: userId });
 
     const answers = await Answer.find({ author: userId })
-      .populate("author", "_id name image")
+      .populate("author", "_id name image isDemo")
       .sort({ createdAt: -1, _id: -1 })
       .skip(skip)
       .limit(pageSize);

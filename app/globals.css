@@ -6,23 +6,25 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --color-primary-100: #fff1e6;
-  --color-primary-500: #1da1f2;
+  --color-primary-100: #e7f0ff;
+  --color-primary-500: #0b5fe8;
+  --color-brand: #0b5fe8;
+  --color-brand-strong: #094fc2;
 
-  --color-dark-100: #000000;
-  --color-dark-200: #0f1117;
-  --color-dark-300: #151821;
-  --color-dark-400: #212734;
-  --color-dark-500: #101012;
+  --color-dark-100: #0b1322;
+  --color-dark-200: #111c30;
+  --color-dark-300: #18253d;
+  --color-dark-400: #24344f;
+  --color-dark-500: #45546b;
 
-  --color-light-400: #858ead;
-  --color-light-500: #7b8ec8;
-  --color-light-700: #dce3f1;
-  --color-light-800: #f4f6f8;
-  --color-light-850: #fdfdfd;
+  --color-light-400: #5f7089;
+  --color-light-500: #93a4bd;
+  --color-light-700: #d6dfeb;
+  --color-light-800: #eef3f9;
+  --color-light-850: #f7f9fc;
   --color-light-900: #ffffff;
 
-  --color-link-100: #1da1f2;
+  --color-link-100: var(--color-primary-500);
 
   --radius-2: 8px;
   --radius-1_5: 6px;
@@ -30,16 +32,14 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
 
-  --shadow-light-100: 0px 12px 20px 0px rgba(184, 184, 184, 0.03),
+  --shadow-light-100:
+    0px 12px 20px 0px rgba(184, 184, 184, 0.03),
     0px 6px 12px 0px rgba(184, 184, 184, 0.02),
     0px 2px 4px 0px rgba(184, 184, 184, 0.03);
   --shadow-light-200: 10px 10px 20px 0px rgba(218, 213, 213, 0.1);
   --shadow-light-300: -10px 10px 20px 0px rgba(218, 213, 213, 0.1);
   --shadow-dark-100: 0px 2px 10px 0px rgba(46, 52, 56, 0.1);
   --shadow-dark-200: 2px 0px 20px 0px rgba(39, 36, 36, 0.04);
-
-  --background-image-auth-dark: url("/images/auth-dark.png");
-  --background-image-auth-light: url("/images/auth-light.png");
 
   --breakpoint-xs: 420px;
 
@@ -78,7 +78,7 @@
 }
 
 @utility background-light800_darkgradient {
-  @apply bg-light-800 dark:dark-gradient;
+  @apply bg-light-800 dark:bg-dark-300;
 }
 
 @utility background-light800_dark400 {
@@ -160,7 +160,7 @@
 }
 
 @utility light-border {
-  @apply border-light-800 dark:border-dark-300;
+  @apply border-[#dfe7f1] dark:border-dark-400;
 }
 
 @utility light-border-2 {
@@ -168,19 +168,19 @@
 }
 
 @utility h1-bold {
-  @apply text-[30px] font-bold leading-[42px] tracking-tighter;
+  @apply font-space-grotesk text-[28px] font-bold leading-[36px] tracking-[-0.02em];
 }
 
 @utility h2-bold {
-  @apply text-[24px] font-bold leading-[31.2px];
+  @apply font-space-grotesk text-[24px] font-bold leading-[31.2px] tracking-[-0.01em];
 }
 
 @utility h2-semibold {
-  @apply text-[24px] font-semibold leading-[31.2px];
+  @apply font-space-grotesk text-[26px] font-bold leading-[34px] tracking-[-0.015em];
 }
 
 @utility h3-bold {
-  @apply text-[20px] font-bold leading-[26px];
+  @apply font-space-grotesk text-[18px] font-bold leading-[24px];
 }
 
 @utility h3-semibold {
@@ -240,11 +240,11 @@
 }
 
 @utility subtle-medium {
-  @apply text-[10px]! font-medium! leading-[13px]!;
+  @apply text-[12px]! font-medium! leading-[16px]!;
 }
 
 @utility subtle-regular {
-  @apply text-[10px] font-normal leading-[13px];
+  @apply text-[12px] font-normal leading-[16px];
 }
 
 @utility placeholder {
@@ -264,42 +264,17 @@
 }
 
 @utility primary-gradient {
-  background: linear-gradient(129deg, #0070ff 0%, #5faee2 100%);
-}
-@utility primary-gradient-hover {
-  transition: background 0.3s ease;
+  background: var(--color-brand);
+  color: #ffffff;
+  transition: background-color 0.15s ease;
 
-  &:hover {
-    background: linear-gradient(-51deg, #0070ff 0%, #5faee2 100%);
+  &:is(a, button):hover {
+    background: var(--color-brand-strong);
   }
 }
 
-@utility dark-gradient {
-  background: linear-gradient(
-    232deg,
-    rgba(23, 28, 35, 0.41) 0%,
-    rgba(19, 22, 28, 0.7) 100%
-  );
-  background: linear-gradient(
-    232deg,
-    rgba(23, 28, 35, 0.41) 0%,
-    rgba(19, 22, 28, 0.7) 100%
-  );
-}
-
-@utility light-gradient {
-  background: linear-gradient(
-    132deg,
-    rgba(247, 249, 255, 0.5) 0%,
-    rgba(229, 237, 255, 0.25) 100%
-  );
-}
-
 @utility primary-text-gradient {
-  background: linear-gradient(129deg, #0070ff 0%, #5faee2 100%);
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--color-primary-500);
 }
 
 @utility flex-center {
@@ -315,7 +290,7 @@
 }
 
 @utility card-wrapper {
-  @apply bg-light-900 dark:dark-gradient shadow-light-100 dark:shadow-dark-100;
+  @apply bg-light-900 dark:bg-dark-200;
 }
 
 @utility btn {
@@ -343,7 +318,7 @@
 }
 
 @utility tab {
-  @apply min-h-full! dark:bg-dark-400! bg-light-800! text-light-500! dark:data-[state=active]:bg-dark-300! data-[state=active]:bg-primary-100! data-[state=active]:text-primary-500!;
+  @apply min-h-full! dark:bg-dark-400! bg-light-800! text-light-400! dark:text-light-500! dark:data-[state=active]:bg-dark-200! data-[state=active]:bg-light-900! data-[state=active]:text-primary-500!;
 }
 
 @layer base {
@@ -362,11 +337,11 @@ body {
 }
 
 .custom-scrollbar::-webkit-scrollbar-track {
-  background: #ffffff;
+  background: transparent;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #888;
+  background: #b8c5d6;
   border-radius: 50px;
 }
 
@@ -397,11 +372,11 @@ body {
 }
 
 .mdxeditor-toolbar {
-  background: #ffffff !important;
+  background: var(--color-light-850) !important;
 }
 
 .dark .mdxeditor-toolbar {
-  background: #151821 !important;
+  background: var(--color-dark-300) !important;
 }
 
 .dark .mdxeditor-toolbar button svg {
@@ -417,7 +392,7 @@ body {
 }
 
 .markdown a {
-  color: #1da1f2;
+  color: var(--color-primary-500);
 }
 
 .markdown a,
@@ -439,7 +414,7 @@ code {
   hyphens: auto;
 
   padding: 2px;
-  color: #0a2472 !important;
+  color: var(--color-primary-500) !important;
 }
 
 .markdown pre {
@@ -456,7 +431,7 @@ code {
 }
 
 [data-lexical-editor="true"] {
-  height: 350px !important;
+  height: 260px !important;
   overflow-y: auto !important;
 }
 
@@ -517,7 +492,7 @@ code {
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
+  --primary: #0b5fe8;
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
@@ -528,7 +503,7 @@ code {
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --ring: #0b5fe8;
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -547,14 +522,16 @@ code {
   ---break---
 */
 .dark {
+  --color-primary-100: #1b2f52;
+  --color-primary-500: #6ea8ff;
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);
   --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
+  --popover: #18253d;
   --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
+  --primary: #0b5fe8;
+  --primary-foreground: #ffffff;
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.269 0 0);
@@ -564,7 +541,7 @@ code {
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --ring: #6ea8ff;
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
@@ -589,4 +566,25 @@ code {
   body {
     @apply bg-background text-foreground;
   }
+}
+
+/* Inline code inside questions and answers */
+.markdown :not(pre) > code {
+  border-radius: 4px;
+  background: var(--color-light-800);
+  padding: 2px 5px;
+  font-weight: 500;
+}
+.dark .markdown :not(pre) > code {
+  background: var(--color-dark-300);
+}
+.markdown :not(pre) > code::before,
+.markdown :not(pre) > code::after {
+  content: none;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--color-primary-500);
+  outline-offset: 2px;
 }

@@ -7,6 +7,7 @@ import { getTimeStamp } from "@/lib/utils";
 
 import { Preview } from "../editor/Preview";
 import UserAvatar from "../UserAvatar";
+import DemoBadge from "../DemoBadge";
 import EditDeleteAction from "../user/EditDeleteAction";
 import Votes from "../votes/Votes";
 
@@ -33,16 +34,17 @@ const AnswerCard = ({
   });
 
   return (
-    <article className="light-border border-b py-10">
+    <article className="light-border border-b py-7">
       <span id={`answer-${_id}`} className="hash-span" />
 
       <div className="mb-5 flex flex-col-reverse justify-between gap-5 sm:flex-row sm:items-center sm:gap-2">
-        <div className="flex flex-1 items-start gap-1 sm:items-center">
+        <div className="flex flex-1 items-start gap-2 sm:items-center">
           <UserAvatar
             id={author._id}
             name={author.name}
             imageUrl={author.image}
-            className="size-5 rounded-full object-cover max-sm:mt-2"
+            className="size-6"
+            fallbackClassName="text-[10px] tracking-normal"
           />
 
           <Link
@@ -53,15 +55,15 @@ const AnswerCard = ({
               {author.name ?? "Anonymous"}
             </p>
 
-            <p className="small-regular text-light400_light500 ml-0.5 mt-0.5 line-clamp-1">
-              <span className="max-sm:hidden"> • </span>
+            <p className="small-regular text-light400_light500 line-clamp-1 sm:ml-3">
               answered {getTimeStamp(createdAt)}
             </p>
           </Link>
+          {author.isDemo && <DemoBadge />}
         </div>
 
         <div className="flex items-center justify-end gap-4">
-          <Suspense fallback={<div>Loading...</div>}>
+          <Suspense fallback={null}>
             <Votes
               targetType="answer"
               targetId={_id}

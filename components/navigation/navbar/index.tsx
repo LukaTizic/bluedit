@@ -1,24 +1,23 @@
-import Link from "next/link";
 import React from "react";
-import Theme from "./Theme";
-import MobileNavigation from "./MobileNavigation";
+
 import { auth } from "@/auth";
 import GlobalSearch from "@/components/search/GlobalSearch";
 import UserAvatar from "@/components/UserAvatar";
 
+import Logo from "../Logo";
+import MobileNavigation from "./MobileNavigation";
+import Theme from "./Theme";
+
 const Navbar = async () => {
   const session = await auth();
+
   return (
-    <nav className="flex-between background-light900_dark200 fixed z-50 w-full gap-5 p-6 shadow-light-300 dark:shadow-none sm:px-12">
-      <Link href="/" className="flex items-center gap-1">
-        <p className="h2-bold font-space-grotesk text-dark-100 dark:text-light-900 ">
-          Blue<span className="text-primary-500">dit</span>
-        </p>
-      </Link>
+    <nav className="background-light900_dark200 light-border fixed z-50 flex h-[68px] w-full items-center justify-between gap-5 border-b px-5 sm:px-6">
+      <Logo />
 
       <GlobalSearch />
 
-      <div className="flex-between gap-5">
+      <div className="flex items-center gap-3">
         <Theme />
         {session?.user?.id && (
           <UserAvatar

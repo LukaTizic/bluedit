@@ -14,8 +14,8 @@ const LeftSidebar = async () => {
   const userId = session?.user?.id;
 
   return (
-    <section className="custom-scrollbar background-light900_dark200 light-border sticky left-0 top-0 flex h-screen flex-col justify-between overflow-y-auto border-r p-6 pt-36 shadow-light-300 dark:shadow-none max-sm:hidden lg:w-[266px]">
-      <div className="flex flex-1 flex-col gap-6">
+    <section className="custom-scrollbar background-light900_dark200 light-border sticky left-0 top-0 flex h-screen flex-col justify-between overflow-y-auto border-r p-4 pt-[92px] max-sm:hidden lg:w-[232px]">
+      <div className="flex flex-1 flex-col gap-1">
         <NavLinks userId={userId} />
       </div>
 
@@ -25,7 +25,7 @@ const LeftSidebar = async () => {
         ) : (
           <>
             <Button
-              className="small-medium btn-secondary min-h-[41px] w-full rounded-lg px-4 py-3 shadow-none"
+              className="body-medium btn-secondary min-h-[41px] w-full rounded-lg px-4 py-3 shadow-none"
               asChild
             >
               <Link href={ROUTES.SIGN_IN}>
@@ -36,14 +36,14 @@ const LeftSidebar = async () => {
                   height={20}
                   className="invert-colors lg:hidden"
                 />
-                <span className="primary-text-gradient max-lg:hidden">
-                  Log In
+                <span className="text-dark300_light900 max-lg:hidden">
+                  Log in
                 </span>
               </Link>
             </Button>
 
             <Button
-              className="small-medium light-border-2 btn-tertiary text-dark400_light900 min-h-[41px] w-full rounded-lg border px-4 py-3 shadow-none"
+              className="body-medium light-border-2 btn-tertiary text-dark400_light900 min-h-[41px] w-full rounded-lg border px-4 py-3 shadow-none"
               asChild
             >
               <Link href={ROUTES.SIGN_UP}>
@@ -54,7 +54,7 @@ const LeftSidebar = async () => {
                   height={20}
                   className="invert-colors lg:hidden"
                 />
-                <span className="max-lg:hidden">Sign Up</span>
+                <span className="max-lg:hidden">Sign up</span>
               </Link>
             </Button>
           </>

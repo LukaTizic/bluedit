@@ -7,7 +7,7 @@ import { auth } from "@/auth";
 import TagCard from "@/components/cards/TagCard";
 import { Preview } from "@/components/editor/Preview";
 import AnswerForm from "@/components/forms/AnswerForm";
-import Metric from "@/components/metric/Metric";
+import DemoBadge from "@/components/DemoBadge";
 import UserAvatar from "@/components/UserAvatar";
 import Votes from "@/components/votes/Votes";
 import ROUTES from "@/constants/routes";
@@ -68,93 +68,81 @@ const QuestionDetails = async ({ params, searchParams }: RouteParams) => {
     questionId: question._id,
   });
 
-  const { author, createdAt, answers, views, tags, content } = question;
+  const { author, createdAt, views, tags, content } = question;
 
   return (
     <>
-      <div className="flex-start w-full flex-col">
-        <div className=" flex w-full flex-col-reverse justify-between">
-          <div className="flex items-center justify-start gap-1">
-            <UserAvatar
-              id={author._id}
-              name={author.name}
-              imageUrl={author.image}
-              className="size-[22px]"
-              fallbackClassName="text-[10px]"
-            />
-            <Link href={ROUTES.PROFILE(author._id)}>
-              <p className="paragraph-semibold text-dark300_light700">
-                {author.name}
-              </p>
-            </Link>
-          </div>
-
-          <div className="flex justify-end items-center gap-4">
-            <Suspense fallback={<div>Loading...</div>}>
-              <Votes
-                targetType="question"
-                upvotes={question.upvotes}
-                downvotes={question.downvotes}
-                targetId={question._id}
-                hasVotedPromise={hasVotedPromise}
-              />
-            </Suspense>
-            <Suspense fallback={<div>Loading...</div>}>
-              <SaveQuestion
-                questionId={question._id}
-                hasSavedQuestionPromise={hasSavedQuestionPromise}
-              />
-            </Suspense>
-            {author._id === userId && (
+      <header className="light-border border-b pb-5">
+        <div className="flex items-start justify-between gap-4">
+          <h1 className="h2-semibold text-dark200_light900 min-w-0 break-words">
+            {question.title}
+          </h1>
+          {author._id === userId && (
+            <div className="pt-2">
               <EditDeleteAction
                 type="question"
                 itemId={question._id}
                 redirectTo={ROUTES.HOME}
               />
-            )}
-          </div>
+            </div>
+          )}
         </div>
 
-        <h2 className="h2-semibold text-dark200_light900 mt-3.5 w-full">
-          {question.title}
-        </h2>
+        <div className="small-regular text-light400_light500 mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <span className="flex items-center gap-2">
+            <UserAvatar
+              id={author._id}
+              name={author.name}
+              imageUrl={author.image}
+              className="size-6"
+              fallbackClassName="text-[10px] tracking-normal"
+            />
+            <Link
+              href={ROUTES.PROFILE(author._id)}
+              className="body-semibold text-dark300_light700 hover:text-primary-500"
+            >
+              {author.name}
+            </Link>
+            {author.isDemo && <DemoBadge />}
+          </span>
+          <span>asked {getTimeStamp(createdAt)}</span>
+          <span>{formatNumber(views)} views</span>
+        </div>
+      </header>
+
+      <div className="mt-6">
+        <Preview content={content} />
       </div>
 
-      <div className="mb-8 mt-5 flex flex-wrap gap-4">
-        <Metric
-          imgUrl="/icons/clock.svg"
-          alt="clock icon"
-          value={` asked ${getTimeStamp(new Date(createdAt))}`}
-          title=""
-          textStyles="small-regular text-primary-500"
-        />
-        <Metric
-          imgUrl="/icons/message.svg"
-          alt="message icon"
-          value={answers}
-          title=""
-          textStyles="small-regular text-primary-500"
-        />
-        <Metric
-          imgUrl="/icons/eye.svg"
-          alt="eye icon"
-          value={formatNumber(views)}
-          title=""
-          textStyles="small-regular text-primary-500"
-        />
-      </div>
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap gap-2">
+          {tags.map((tag: Tag) => (
+            <TagCard
+              key={tag._id}
+              _id={tag._id as string}
+              name={tag.name}
+              compact
+            />
+          ))}
+        </div>
 
-      <Preview content={content} />
-
-      <div className="mt-8 flex flex-wrap gap-2">
-        {tags.map((tag: Tag) => (
-          <TagCard
-            key={tag._id}
-            _id={tag._id as string}
-            name={tag.name}
-            compact
-          />
-        ))}
+        <div className="flex items-center gap-2">
+          <Suspense fallback={null}>
+            <Votes
+              targetType="question"
+              upvotes={question.upvotes}
+              downvotes={question.downvotes}
+              targetId={question._id}
+              hasVotedPromise={hasVotedPromise}
+            />
+          </Suspense>
+          <Suspense fallback={null}>
+            <SaveQuestion
+              questionId={question._id}
+              hasSavedQuestionPromise={hasSavedQuestionPromise}
+            />
+          </Suspense>
+        </div>
       </div>
 
       <section className="my-5">
@@ -173,7 +161,7 @@ const QuestionDetails = async ({ params, searchParams }: RouteParams) => {
         {userId ? (
           <AnswerForm questionId={question._id} />
         ) : (
-          <p className="paragraph-regular text-dark400_light800">
+          <p className="paragraph-regular text-dark400_light800 light-border rounded-xl border px-5 py-4">
             <Link href={ROUTES.SIGN_IN} className="text-link-100">
               Sign in
             </Link>{" "}

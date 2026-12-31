@@ -35,3 +35,9 @@ npm run dev
 ```
 
 The app runs on http://localhost:3000.
+
+## Sample content
+
+`npm run seed` adds sample questions, answers and profiles, marked with a "Demo"
+label. `npm run seed -- --remove` removes them again. Both use the database in
+`.env.local`.

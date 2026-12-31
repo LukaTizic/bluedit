@@ -30,7 +30,7 @@ const Pagination = ({ page, isNext, containerClasses }: Props) => {
   };
 
   const buttonClasses =
-    "light-border-2 btn body-medium text-dark200_light800 min-h-9 cursor-pointer border";
+    "btn body-medium text-dark200_light800 min-h-9 cursor-pointer shadow-none";
 
   return (
     <nav
@@ -42,11 +42,11 @@ const Pagination = ({ page, isNext, containerClasses }: Props) => {
     >
       {page > 1 && (
         <Button className={buttonClasses} onClick={() => goTo(page - 1)}>
-          Prev
+          Previous
         </Button>
       )}
 
-      <p className="body-semibold flex items-center justify-center rounded-md bg-primary-500 px-3.5 py-2 text-light-900">
+      <p className="body-semibold flex items-center justify-center rounded-md bg-brand px-3.5 py-2 text-white">
         {page}
       </p>
 

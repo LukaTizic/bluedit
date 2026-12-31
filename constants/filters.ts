@@ -6,9 +6,9 @@ export const HomePageFilters = [
 ];
 
 export const AnswerFilters = [
+  { name: "Popular", value: "popular" },
   { name: "Newest", value: "latest" },
   { name: "Oldest", value: "oldest" },
-  { name: "Popular", value: "popular" },
 ];
 
 export const CollectionFilters = [

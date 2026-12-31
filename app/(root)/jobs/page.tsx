@@ -14,9 +14,9 @@ const FindJobs = async ({ searchParams }: RouteParams) => {
 
   return (
     <>
-      <h1 className="h1-bold text-dark100_light900">Find Jobs</h1>
+      <h1 className="h1-bold text-dark100_light900">Jobs</h1>
       <p className="body-regular text-dark500_light700 mt-3">
-        Remote software jobs from{" "}
+        Remote jobs in software, data, design and product, from{" "}
         <a
           href="https://remotive.com"
           target="_blank"
@@ -28,9 +28,9 @@ const FindJobs = async ({ searchParams }: RouteParams) => {
         .
       </p>
 
-      <section className="mt-9 flex">
+      <section className="mt-6 flex">
         <LocalSearch
-          imgSrc="/icons/job-search.svg"
+          imgSrc="/icons/search.svg"
           placeholder="Job title, company or location..."
         />
       </section>
@@ -41,7 +41,7 @@ const FindJobs = async ({ searchParams }: RouteParams) => {
         data={data?.jobs}
         empty={EMPTY_JOBS}
         render={(jobs) => (
-          <div className="mt-10 flex w-full flex-col gap-6">
+          <div className="mt-6 flex w-full flex-col gap-4">
             {jobs.map((job) => (
               <JobCard key={job.id} {...job} />
             ))}

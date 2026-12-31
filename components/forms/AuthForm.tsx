@@ -54,19 +54,19 @@ const AuthForm = <T extends FieldValues>({
       // reads the new session when it is rendered from scratch.
       window.location.assign(ROUTES.HOME);
     } else {
-      toast.error(`${formType === "SIGN_IN" ? "Sign in" : "Sign up"} failed`, {
+      toast.error(`${formType === "SIGN_IN" ? "Log in" : "Sign up"} failed`, {
         description: result?.error?.message,
       });
     }
   };
 
-  const buttonText = formType === "SIGN_IN" ? "Sign In" : "Sign Up";
+  const buttonText = formType === "SIGN_IN" ? "Log in" : "Sign up";
 
   return (
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(handleSubmit)}
-        className="space-y-6 mt-10"
+        className="mt-7 space-y-5"
       >
         {Object.keys(defaultValues).map((field) => (
           <FormField
@@ -74,20 +74,31 @@ const AuthForm = <T extends FieldValues>({
             control={form.control}
             name={field as Path<T>}
             render={({ field }) => (
-              <FormItem className="flex w-full flex-col gap-2.5">
-                <FormLabel className="text-primary-500 paragraph-medium">
+              <FormItem className="flex w-full flex-col gap-1.5">
+                <FormLabel className="body-medium text-dark300_light700">
                   {field.name === "email"
-                    ? "Email Address:"
-                    : field.name.charAt(0).toUpperCase() +
-                      field.name.slice(1) +
-                      ":"}
+                    ? "Email"
+                    : field.name.charAt(0).toUpperCase() + field.name.slice(1)}
                 </FormLabel>
                 <FormControl>
                   <Input
                     required
-                    type={field.name === "password" ? "password" : "text"}
+                    type={
+                      field.name === "password"
+                        ? "password"
+                        : field.name === "email"
+                          ? "email"
+                          : "text"
+                    }
+                    autoComplete={
+                      field.name === "password"
+                        ? formType === "SIGN_IN"
+                          ? "current-password"
+                          : "new-password"
+                        : field.name
+                    }
                     {...field}
-                    className="paragraph-regular background-light900_dark300 light-border-2 text-dark300_light700 no-focus min-h-12 rounded-1.5 border"
+                    className="paragraph-regular background-light900_dark300 light-border-2 text-dark300_light700 no-focus min-h-11 rounded-lg border"
                   />
                 </FormControl>
 
@@ -100,32 +111,32 @@ const AuthForm = <T extends FieldValues>({
         <Button
           disabled={form.formState.isSubmitting}
           type="submit"
-          className="primary-gradient paragraph-medium min-h-12 w-full rounded-2 px-4 py-3 font-inter !text-light-900 cursor-pointer hover:primary-gradient-hover"
+          className="primary-gradient paragraph-medium min-h-11 w-full cursor-pointer rounded-lg px-4"
         >
           {form.formState.isSubmitting
-            ? buttonText === "Sign In"
-              ? "Signing In..."
-              : "Signing Up"
+            ? formType === "SIGN_IN"
+              ? "Logging in..."
+              : "Signing up..."
             : buttonText}
         </Button>
         {formType === "SIGN_IN" ? (
-          <p className="text-center">
+          <p className="body-regular text-dark500_light700 text-center">
             Don&apos;t have an account?{" "}
             <Link
               href={ROUTES.SIGN_UP}
-              className="paragraph-semibold primary-text-gradient"
+              className="body-semibold primary-text-gradient"
             >
-              Sign Up
+              Sign up
             </Link>{" "}
           </p>
         ) : (
-          <p className="text-center">
+          <p className="body-regular text-dark500_light700 text-center">
             Already a member?{" "}
             <Link
               href={ROUTES.SIGN_IN}
-              className="paragraph-semibold primary-text-gradient "
+              className="body-semibold primary-text-gradient "
             >
-              Sign In
+              Log in
             </Link>{" "}
           </p>
         )}

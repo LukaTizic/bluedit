@@ -31,17 +31,15 @@ interface StateSkeletonProps {
 }
 
 const StateSkeleton = ({ title, message, button }: StateSkeletonProps) => (
-  <div className="mt-16 flex w-full flex-col items-center justify-center sm:mt-36">
-    <h2 className="h2-bold text-dark200_light900 mt-8">{title}</h2>
+  <div className="light-border mt-8 flex w-full flex-col items-center justify-center rounded-xl border border-dashed px-6 py-14">
+    <h2 className="h2-bold text-dark200_light900">{title}</h2>
     <p className="body-regular text-dark500_light700 my-3.5 max-w-md text-center">
       {message}
     </p>
     {button && (
-      <Link href={button.href}>
-        <Button className="paragraph-medium mt-5 min-h-[46px] rounded-lg bg-primary-500 px-4 py-3 text-light-900 hover:bg-primary-500 cursor-pointer">
-          {button.text}
-        </Button>
-      </Link>
+      <Button className="primary-gradient mt-3 px-4" asChild>
+        <Link href={button.href}>{button.text}</Link>
+      </Button>
     )}
   </div>
 );

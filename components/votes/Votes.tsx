@@ -1,12 +1,12 @@
 "use client";
 
-import Image from "next/image";
+import { ArrowBigDown, ArrowBigUp } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { use, useState } from "react";
 
 import { toast } from "sonner";
 import { createVote } from "@/lib/actions/vote.action";
-import { formatNumber } from "@/lib/utils";
+import { cn, formatNumber } from "@/lib/utils";
 
 interface Params {
   targetType: "question" | "answer";
@@ -71,49 +71,48 @@ const Votes = ({
     }
   };
 
+  const buttons = [
+    {
+      type: "upvote",
+      label: "Upvote",
+      count: upvotes,
+      isActive: success && hasUpvoted,
+      Icon: ArrowBigUp,
+    },
+    {
+      type: "downvote",
+      label: "Downvote",
+      count: downvotes,
+      isActive: success && hasDownvoted,
+      Icon: ArrowBigDown,
+    },
+  ] as const;
+
   return (
-    <div className="flex-center gap-2.5">
-      <div className="flex-center gap-1.5">
-        <Image
-          src={
-            success && hasUpvoted ? "/icons/upvoted.svg" : "/icons/upvote.svg"
-          }
-          width={18}
-          height={18}
-          alt="upvote"
-          className={`cursor-pointer ${isLoading && "opacity-50"}`}
-          aria-label="Upvote"
-          onClick={() => !isLoading && handleVote("upvote")}
-        />
-
-        <div className="flex-center background-light700_dark400 min-w-5 rounded-sm p-1">
-          <p className="subtle-medium text-dark400_light900">
-            {formatNumber(upvotes)}
-          </p>
-        </div>
-      </div>
-
-      <div className="flex-center gap-1.5">
-        <Image
-          src={
-            success && hasDownvoted
-              ? "/icons/downvoted.svg"
-              : "/icons/downvote.svg"
-          }
-          width={18}
-          height={18}
-          alt="downvote"
-          className={`cursor-pointer ${isLoading && "opacity-50"}`}
-          aria-label="Downvote"
-          onClick={() => !isLoading && handleVote("downvote")}
-        />
-
-        <div className="flex-center background-light700_dark400 min-w-5 rounded-sm p-1">
-          <p className="subtle-medium text-dark400_light900">
-            {formatNumber(downvotes)}
-          </p>
-        </div>
-      </div>
+    <div className="flex items-center gap-2">
+      {buttons.map(({ type, label, count, isActive, Icon }) => (
+        <button
+          key={type}
+          type="button"
+          aria-label={`${label}, ${count}`}
+          aria-pressed={isActive}
+          disabled={isLoading}
+          onClick={() => handleVote(type)}
+          className={cn(
+            "small-semibold light-border flex h-8 cursor-pointer items-center gap-1 rounded-lg border pl-1.5 pr-2.5 disabled:opacity-60",
+            isActive
+              ? "border-primary-500! bg-primary-100 text-primary-500"
+              : "text-dark500_light700 hover:border-primary-500"
+          )}
+        >
+          <Icon
+            className={cn("size-5", isActive && "fill-current")}
+            strokeWidth={1.7}
+            aria-hidden
+          />
+          {formatNumber(count)}
+        </button>
+      ))}
     </div>
   );
 };

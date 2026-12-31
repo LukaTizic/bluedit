@@ -8,6 +8,7 @@ interface Author {
   _id: string;
   name: string;
   image?: string;
+  isDemo?: boolean;
 }
 
 interface Question {
@@ -71,6 +72,7 @@ interface User {
   location?: string;
   portfolio?: string;
   reputation?: number;
+  isDemo?: boolean;
   createdAt: Date;
 }
 

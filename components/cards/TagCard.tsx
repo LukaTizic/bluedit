@@ -1,11 +1,9 @@
-import Image from "next/image";
+import { X } from "lucide-react";
 import Link from "next/link";
 import React from "react";
 
 import ROUTES from "@/constants/routes";
 import { cn, getDeviconClassName, getTechDescription } from "@/lib/utils";
-
-import { Badge } from "../ui/badge";
 
 interface Props {
   _id: string;
@@ -13,84 +11,72 @@ interface Props {
   questions?: number;
   showCount?: boolean;
   compact?: boolean;
-  remove?: boolean;
-  isButton?: boolean;
+  // Shows a button that removes the tag, instead of a link to it.
   handleRemove?: () => void;
 }
+
+const chipClasses =
+  "small-medium text-dark500_light700 inline-flex items-center gap-1.5 rounded-md bg-light-800 px-2.5 py-1.5 dark:bg-dark-300";
 
 const TagCard = ({
   _id,
   name,
-  questions,
+  questions = 0,
   showCount,
   compact,
-  remove,
-  isButton,
   handleRemove,
 }: Props) => {
   const iconClass = getDeviconClassName(name);
-  const iconDescription = getTechDescription(name);
 
-  const handleClick = (e: React.MouseEvent) => {
-    e.preventDefault();
-  };
-
-  const Content = (
-    <>
-      <Badge className="subtle-medium background-light800_dark300 text-light400_light500 flex flex-row gap-2 rounded-md border-none px-4 py-2 uppercase">
-        <div className="flex-center space-x-2">
-          <i className={`${iconClass} text-sm`}></i>
-          <span>{name}</span>
-        </div>
-
-        {remove && (
-          <Image
-            src="/icons/close.svg"
-            width={12}
-            height={12}
-            alt="close icon"
-            className="cursor-pointer object-contain invert-0 dark:invert"
-            onClick={handleRemove}
-          />
-        )}
-      </Badge>
-
-      {showCount && (
-        <p className="small-medium text-dark500_light700">{questions}</p>
-      )}
-    </>
-  );
+  if (handleRemove) {
+    return (
+      <span className={chipClasses}>
+        {name}
+        <button
+          type="button"
+          aria-label={`Remove ${name}`}
+          onClick={handleRemove}
+          className="cursor-pointer hover:text-primary-500"
+        >
+          <X className="size-3.5" />
+        </button>
+      </span>
+    );
+  }
 
   if (compact) {
-    return isButton ? (
-      <button onClick={handleClick} className="flex justify-between gap-2">
-        {Content}
-      </button>
-    ) : (
-      <Link href={ROUTES.TAG(_id)} className="flex justify-between gap-2">
-        {Content}
+    return (
+      <Link
+        href={ROUTES.TAG(_id)}
+        className="group flex items-center justify-between gap-2"
+      >
+        <span className={cn(chipClasses, "group-hover:text-primary-500!")}>
+          <i className={cn(iconClass, "empty:text-xs")} aria-hidden="true" />
+          {name}
+        </span>
+        {showCount && (
+          <span className="small-medium text-light400_light500">
+            {questions}
+          </span>
+        )}
       </Link>
     );
   }
 
   return (
-    <Link href={ROUTES.TAG(_id)} className="shadow-light100_darknone">
-      <article className="dark:bg-dark-200 bg-light-900  light-border flex w-full flex-col rounded-2xl border px-8 py-10 sm:w-[260px] ">
+    <Link href={ROUTES.TAG(_id)} className="group">
+      <article className="card-wrapper light-border flex h-full flex-col rounded-xl border p-5 group-hover:border-primary-500">
         <div className="flex items-center justify-between gap-3">
-          <div className="background-light800_dark400 w-fit rounded-sm px-5 py-1.5">
-            <p className="paragraph-semibold text-dark300_light900 ">{name}</p>
-          </div>
+          <h2 className="paragraph-semibold text-dark200_light900 break-all">
+            {name}
+          </h2>
           <i className={cn(iconClass, "text-2xl")} aria-hidden="true" />
         </div>
-        <p className="small-regular text-dark500-light700 mt-5 line-clamp-3 w-full">
-          {iconDescription}
+        <p className="body-regular text-dark500_light700 mt-3 line-clamp-3">
+          {getTechDescription(name)}
         </p>
-
-        <p className="small-medium text-dark400_light500 mt-3.5">
-          <span className="body-semibold primary-text-gradient mr-2.5">
-            {questions}+
-          </span>{" "}
-          Questions
+        <p className="small-medium text-light400_light500 mt-auto pt-4">
+          {questions} {questions === 1 ? "question" : "questions"}
         </p>
       </article>
     </Link>

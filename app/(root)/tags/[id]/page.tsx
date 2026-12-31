@@ -27,12 +27,10 @@ const Page = async ({ params, searchParams }: RouteParams) => {
   return (
     <>
       <section className="flex w-full flex-col-reverse justify-between gap-4 sm:flex-row sm:items-center">
-        <h1 className="h1-bold text-dark100_light900 uppercase tracking-wide">
-          {tag?.name}
-        </h1>
+        <h1 className="h1-bold text-dark100_light900">{tag?.name}</h1>
       </section>
 
-      <section className="mt-11">
+      <section className="mt-6">
         <LocalSearch
           imgSrc="/icons/search.svg"
           placeholder="Search questions..."
@@ -46,7 +44,7 @@ const Page = async ({ params, searchParams }: RouteParams) => {
         data={questions}
         empty={EMPTY_QUESTION}
         render={(questions) => (
-          <div className="mt-10 flex w-full flex-col gap-6">
+          <div className="light-border mt-5 rounded-xl border">
             {questions.map((question) => (
               <QuestionCard key={question._id} question={question} />
             ))}

@@ -5,6 +5,7 @@ import { auth } from "@/auth";
 import AnswerCard from "@/components/cards/AnswerCard";
 import QuestionCard from "@/components/cards/QuestionCard";
 import TagCard from "@/components/cards/TagCard";
+import DemoBadge from "@/components/DemoBadge";
 import DataRenderer from "@/components/DataDataRenderer";
 import Pagination from "@/components/Pagination";
 import { Button } from "@/components/ui/button";
@@ -44,7 +45,7 @@ const Questions = async ({
           isOwner ? EMPTY_QUESTION : { ...EMPTY_QUESTION, button: undefined }
         }
         render={(questions) => (
-          <div className="flex w-full flex-col gap-6">
+          <div className="light-border rounded-xl border">
             {questions.map((question) => (
               <QuestionCard
                 key={question._id}
@@ -123,17 +124,20 @@ const Profile = async ({ params, searchParams }: RouteParams) => {
             id={user._id}
             name={user.name}
             imageUrl={user.image}
-            className="size-[140px] rounded-full object-cover"
-            fallbackClassName="text-6xl font-bolder"
+            className="size-24 rounded-full object-cover"
+            fallbackClassName="text-4xl tracking-normal"
           />
 
-          <div className="mt-3">
-            <h1 className="h2-bold text-dark100_light900">{user.name}</h1>
-            <p className="paragraph-regular text-dark200_light800">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2.5">
+              <h1 className="h2-bold text-dark100_light900">{user.name}</h1>
+              {user.isDemo && <DemoBadge />}
+            </div>
+            <p className="paragraph-regular text-light400_light500">
               @{user.username}
             </p>
 
-            <div className="mt-5 flex flex-wrap items-center justify-start gap-5">
+            <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
               {user.portfolio && (
                 <ProfileLink
                   imgUrl="/icons/link.svg"
@@ -154,7 +158,7 @@ const Profile = async ({ params, searchParams }: RouteParams) => {
             </div>
 
             {user.bio && (
-              <p className="paragraph-regular text-dark400_light800 mt-8 whitespace-pre-line break-words">
+              <p className="paragraph-regular text-dark400_light800 mt-4 max-w-prose whitespace-pre-line break-words">
                 {user.bio}
               </p>
             )}
@@ -163,10 +167,10 @@ const Profile = async ({ params, searchParams }: RouteParams) => {
 
         {isOwner && (
           <Button
-            className="btn-secondary paragraph-medium text-dark300_light900 min-h-12 min-w-44 px-4 py-3 max-sm:self-end"
+            className="btn-secondary paragraph-medium text-dark300_light900 px-4 max-sm:self-end"
             asChild
           >
-            <Link href={ROUTES.EDIT_PROFILE}>Edit Profile</Link>
+            <Link href={ROUTES.EDIT_PROFILE}>Edit profile</Link>
           </Button>
         )}
       </section>
@@ -182,9 +186,9 @@ const Profile = async ({ params, searchParams }: RouteParams) => {
           )}
         </ProfileTabs>
 
-        <div className="flex w-full min-w-[230px] flex-1 flex-col lg:max-w-[250px]">
-          <h2 className="h3-bold text-dark200_light900">Top Tags</h2>
-          <div className="mt-7 flex flex-col gap-4">
+        <div className="flex w-full min-w-0 flex-1 flex-col lg:max-w-[200px]">
+          <h2 className="paragraph-semibold text-dark200_light900">Top tags</h2>
+          <div className="mt-4 flex flex-col gap-2.5">
             {topTags?.length ? (
               topTags.map((tag) => (
                 <TagCard key={tag._id} {...tag} showCount compact />

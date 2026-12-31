@@ -2,9 +2,11 @@
 
 import { toggleSaveQuestion } from "@/lib/actions/collection.action";
 import { useSession } from "next-auth/react";
-import Image from "next/image";
+import { Star } from "lucide-react";
 import React, { use, useState } from "react";
 import { toast } from "sonner";
+
+import { cn } from "@/lib/utils";
 
 const SaveQuestion = ({
   questionId,
@@ -47,15 +49,26 @@ const SaveQuestion = ({
   };
 
   return (
-    <Image
-      src={hasSaved ? "/icons/star-filled.svg" : "/icons/star-red.svg"}
-      width={18}
-      height={18}
-      alt="save"
-      className={`cursor-pointer ${isLoading && "opacity-50"}`}
-      aria-label="Save Questions"
+    <button
+      type="button"
+      aria-label="Save question"
+      aria-pressed={!!hasSaved}
+      disabled={isLoading}
       onClick={handleSave}
-    />
+      className={cn(
+        "small-semibold light-border flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 disabled:opacity-60",
+        hasSaved
+          ? "border-primary-500! bg-primary-100 text-primary-500"
+          : "text-dark500_light700 hover:border-primary-500"
+      )}
+    >
+      <Star
+        className={cn("size-4", hasSaved && "fill-current")}
+        strokeWidth={1.8}
+        aria-hidden
+      />
+      {hasSaved ? "Saved" : "Save"}
+    </button>
   );
 };
 

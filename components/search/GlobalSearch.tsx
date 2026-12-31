@@ -74,11 +74,11 @@ const GlobalSearch = () => {
   return (
     <div
       ref={containerRef}
-      className="relative w-full max-w-[600px] max-lg:hidden"
+      className="relative w-full max-w-[520px] max-lg:hidden"
       onKeyDown={(event) => event.key === "Escape" && setIsOpen(false)}
     >
-      <div className="background-light800_darkgradient flex min-h-[56px] items-center gap-1 rounded-xl px-4">
-        <Image src="/icons/search.svg" alt="" width={24} height={24} />
+      <div className="background-light800_darkgradient flex min-h-11 items-center gap-1 rounded-lg px-3">
+        <Image src="/icons/search.svg" alt="" width={20} height={20} />
         <Input
           type="text"
           aria-label="Search everything"
@@ -90,7 +90,7 @@ const GlobalSearch = () => {
             setSearch(event.target.value);
             setIsOpen(true);
           }}
-          className="paragraph-regular no-focus placeholder text-dark400_light700 border-none bg-transparent shadow-none outline-none"
+          className="body-regular no-focus placeholder text-dark400_light700 border-none bg-transparent shadow-none outline-none"
         />
       </div>
 
@@ -105,9 +105,9 @@ const GlobalSearch = () => {
                 aria-pressed={type === value}
                 onClick={() => setType(type === value ? null : value)}
                 className={cn(
-                  "small-medium cursor-pointer rounded-2xl px-5 py-2",
+                  "small-medium cursor-pointer rounded-md px-3 py-1.5",
                   type === value
-                    ? "bg-primary-500 text-light-900"
+                    ? "bg-brand text-white"
                     : "background-light700_dark300 text-dark400_light800 hover:text-primary-500"
                 )}
               >

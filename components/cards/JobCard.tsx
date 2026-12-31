@@ -12,13 +12,13 @@ const JobCard = ({
   publishedAt,
   url,
 }: Job) => (
-  <article className="card-wrapper light-border rounded-[10px] border p-6 sm:p-8">
+  <article className="card-wrapper light-border rounded-xl border p-5">
     <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
       <div>
         <h2 className="base-semibold text-dark200_light900">{title}</h2>
         <p className="body-medium text-dark400_light700 mt-1">{company}</p>
       </div>
-      <Badge className="background-light800_dark300 text-dark400_light700 body-medium whitespace-normal rounded-xl border-none px-3 py-1.5">
+      <Badge className="background-light800_dark300 text-dark400_light700 small-medium whitespace-normal rounded-md border-none px-2.5 py-1.5">
         {location}
       </Badge>
     </div>
@@ -31,13 +31,13 @@ const JobCard = ({
       <p className="small-medium text-light400_light500 first-letter:uppercase">
         {[type, salary, `posted ${getTimeStamp(new Date(publishedAt))}`]
           .filter(Boolean)
-          .join(" • ")}
+          .join(", ")}
       </p>
       <a
         href={url}
         target="_blank"
         rel="noopener noreferrer"
-        className="body-semibold text-primary-500"
+        className="body-semibold text-primary-500 hover:underline"
       >
         View job on Remotive
       </a>

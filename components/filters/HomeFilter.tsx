@@ -57,15 +57,15 @@ const HomeFilter = () => {
   };
 
   return (
-    <div className="mt-10 hidden flex-wrap gap-3 md:flex">
+    <div className="mt-5 hidden flex-wrap items-center gap-1 md:flex">
       {filters.map((filter) => (
         <Button
           key={filter.name}
           className={cn(
-            `body-medium rounded-lg px-6 py-3 capitalize shadow-none`,
+            "body-medium cursor-pointer rounded-lg px-3.5 shadow-none",
             active === filter.value
-              ? "bg-primary-100 text-primary-500 hover:bg-primary-100 dark:bg-dark-400 dark:text-primary-500 dark:hover:bg-dark-400"
-              : "bg-light-800 text-light-500 hover:bg-light-800 dark:bg-dark-300 dark:text-light-500 dark:hover:bg-dark-300"
+              ? "bg-primary-100 text-primary-500 hover:bg-primary-100"
+              : "text-dark500_light700 bg-transparent hover:bg-light-800 dark:hover:bg-dark-300"
           )}
           onClick={() => handleTypeClick(filter.value)}
         >
@@ -74,7 +74,7 @@ const HomeFilter = () => {
       ))}
       {active && (
         <Button
-          className="bg-light-800 text-light-500 hover:bg-light-800 dark:bg-dark-300 dark:text-light-500 dark:hover:bg-dark-300"
+          className="text-dark500_light700 bg-transparent hover:bg-light-800 dark:hover:bg-dark-300"
           aria-label="Clear filter"
           onClick={() => removeAllFilters()}
         >

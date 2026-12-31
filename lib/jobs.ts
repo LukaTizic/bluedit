@@ -7,6 +7,7 @@ interface RemotiveJob {
   url: string;
   title: string;
   company_name: string;
+  category?: string;
   job_type?: string;
   publication_date: string;
   candidate_required_location?: string;
@@ -14,11 +15,14 @@ interface RemotiveJob {
   description?: string;
 }
 
-const API_URL = "https://remotive.com/api/remote-jobs?category=software-dev";
+const API_URL = "https://remotive.com/api/remote-jobs";
 
 // Remotive asks for at most four requests a day, so the whole list is cached
 // and searched here instead of sending every search to them.
 // https://github.com/remotive-com/remote-jobs-api
+const TECH_CATEGORY =
+  /software|devops|data|information tech|\bqa\b|design|product/i;
+
 const CACHE_SECONDS = 60 * 60 * 6;
 const RETRY_AFTER_MS = 60 * 1000;
 
@@ -48,7 +52,10 @@ const fetchJobs = unstable_cache(
     const { jobs } = (await response.json()) as { jobs: RemotiveJob[] };
 
     return jobs
-      .filter((job) => /^https?:\/\//.test(job.url))
+      .filter(
+        (job) =>
+          /^https?:\/\//.test(job.url) && TECH_CATEGORY.test(job.category || "")
+      )
       .map((job) => ({
         id: job.id,
         url: job.url,
@@ -61,7 +68,7 @@ const fetchJobs = unstable_cache(
         publishedAt: job.publication_date,
       }));
   },
-  ["remotive-jobs"],
+  ["remotive-tech-jobs"],
   { revalidate: CACHE_SECONDS }
 );
 

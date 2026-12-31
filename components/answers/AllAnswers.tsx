@@ -25,9 +25,9 @@ const AllAnswers = ({
   return (
     <div className="mt-11">
       <div className="flex items-center justify-between">
-        <h3 className="primary-text-gradient">
+        <h2 className="h3-bold text-dark200_light900">
           {totalAnswers} {totalAnswers === 1 ? "Answer" : "Answers"}
-        </h3>
+        </h2>
         {totalAnswers > 1 && <CommonFilter filters={AnswerFilters} />}
       </div>
 

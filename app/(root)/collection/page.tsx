@@ -34,9 +34,9 @@ const Collections = async ({ searchParams }: SearchParams) => {
 
   return (
     <>
-      <h1 className="h1-bold text-dark100_light900">Saved Questions</h1>
+      <h1 className="h1-bold text-dark100_light900">Saved questions</h1>
 
-      <div className="mt-11 flex justify-between gap-5 max-sm:flex-col sm:items-center">
+      <div className="mt-6 flex justify-between gap-5 max-sm:flex-col sm:items-center">
         <LocalSearch
           imgSrc="/icons/search.svg"
           placeholder="Search questions..."
@@ -44,7 +44,7 @@ const Collections = async ({ searchParams }: SearchParams) => {
         />
         <CommonFilter
           filters={CollectionFilters}
-          otherClasses="min-h-[56px] sm:min-w-[170px]"
+          otherClasses="min-h-11 sm:min-w-[170px]"
         />
       </div>
 
@@ -54,7 +54,7 @@ const Collections = async ({ searchParams }: SearchParams) => {
         data={collection}
         empty={EMPTY_COLLECTIONS}
         render={(collection) => (
-          <div className="mt-10 flex w-full flex-col gap-6">
+          <div className="light-border mt-5 rounded-xl border">
             {collection.map((item) => (
               <QuestionCard key={item._id} question={item.question} />
             ))}

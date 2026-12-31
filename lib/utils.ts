@@ -32,6 +32,13 @@ export const techDescriptionMap: { [key: string]: string } = {
     "MySQL is a popular relational database, known for reliability and ease of use.",
   postgresql:
     "PostgreSQL is a robust open-source relational database with advanced features and strong SQL compliance.",
+  css: "CSS controls how web pages look, from layout and spacing to colors and animation.",
+  html: "HTML gives web pages their structure and meaning.",
+  sql: "SQL is the language for reading and changing data in relational databases.",
+  testing:
+    "Checking that code works, from small unit tests to runs through the whole app.",
+  accessibility:
+    "Building websites that everyone can use, including with a keyboard or a screen reader.",
   aws: "AWS is a comprehensive cloud platform offering a wide range of services for deployment, storage, and more.",
 };
 
@@ -39,7 +46,7 @@ export const getTechDescription = (techName: string) => {
   const normalizedTechName = techName.replace(/[ .]/g, "").toLowerCase();
   return techDescriptionMap[normalizedTechName]
     ? techDescriptionMap[normalizedTechName]
-    : `${techName} is a technology or tool widely used in web development, providing valuable features and capabilities.`;
+    : `Questions and answers about ${techName}.`;
 };
 
 export const getDeviconClassName = (techName: string) => {
@@ -113,4 +120,19 @@ export const assignBadges = (counts: Record<BadgeCriteria, number>): Badges => {
   }
 
   return badges;
+};
+
+// The start of a question as plain text, for lists.
+export const getExcerpt = (markdown = "", length = 180) => {
+  const text = markdown
+    .replace(/```[\s\S]*?(```|$)/g, " ")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/^\s{0,3}(#{1,6}|>|[-*+]|\d+\.)\s+/gm, "")
+    .replace(/[*_`~]/g, "")
+    .replace(/\\/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  return text.length > length ? `${text.slice(0, length).trimEnd()}…` : text;
 };

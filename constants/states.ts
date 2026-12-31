@@ -11,58 +11,58 @@ export const DEFAULT_EMPTY = {
 };
 
 export const DEFAULT_ERROR = {
-  title: "Something Went Wrong",
-  message: "Even our code can have a bad day. Give it another shot.",
+  title: "Something went wrong",
+  message: "Please try again in a moment.",
   button: {
-    text: "Retry Request",
+    text: "Try again",
     href: ROUTES.HOME,
   },
 };
 
 export const EMPTY_QUESTION = {
-  title: "Ahh, No Questions Yet!",
+  title: "No questions yet",
   message:
-    "The question board is empty. Maybe it’s waiting for your brilliant question to get things rolling",
+    "Nothing here matches yet. Ask the first question and others can help.",
   button: {
-    text: "Ask a Question",
+    text: "Ask a question",
     href: ROUTES.ASK_QUESTION,
   },
 };
 
 export const EMPTY_TAGS = {
-  title: "No Tags Found",
+  title: "No tags found",
   message: "Tags show up here as soon as a question uses them.",
   button: {
-    text: "Ask a Question",
+    text: "Ask a question",
     href: ROUTES.ASK_QUESTION,
   },
 };
 
 export const EMPTY_ANSWERS = {
-  title: "No Answers Found",
-  message: "Nobody has answered yet. Be the first to help out.",
+  title: "No answers yet",
+  message: "If you know the answer, be the first to help.",
 };
 
 export const EMPTY_COLLECTIONS = {
-  title: "Collections Are Empty",
+  title: "No saved questions",
   message: "Save a question with the star icon and it will show up here.",
   button: {
-    text: "Browse Questions",
+    text: "Browse questions",
     href: ROUTES.HOME,
   },
 };
 
 export const EMPTY_USERS = {
-  title: "No user found.",
+  title: "Nobody found",
   message: "Nobody matches this search.",
 };
 
 export const EMPTY_USER_ANSWERS = {
-  title: "No Answers Yet",
+  title: "No answers yet",
   message: "Answers show up here as soon as they are posted.",
 };
 
 export const EMPTY_JOBS = {
-  title: "No Jobs Found",
+  title: "No jobs found",
   message: "No open position matches this search. Try another keyword.",
 };

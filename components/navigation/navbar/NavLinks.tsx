@@ -1,105 +1,63 @@
 "use client";
-import { SheetClose } from "@/components/ui/sheet";
-import { sidebarLinks } from "@/constants";
-import { cn } from "@/lib/utils";
-import { ChevronRight } from "lucide-react";
-import Image from "next/image";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React from "react";
 
-const NavLinks = ({
-  isMobileNav = false,
-  userId,
-}: {
+import { SheetClose } from "@/components/ui/sheet";
+import { sidebarLinks } from "@/constants";
+import { cn } from "@/lib/utils";
+
+interface Props {
   isMobileNav?: boolean;
   userId?: string;
-}) => {
+}
+
+const NavLinks = ({ isMobileNav = false, userId }: Props) => {
   const pathname = usePathname();
 
   return (
     <>
-      {sidebarLinks.map((item) => {
-        const isExternal =
-          item.route.startsWith("http") || item.route.startsWith("www.");
-        const isActive =
-          (!isExternal &&
-            pathname.includes(item.route) &&
-            item.route.length > 1) ||
-          (!isExternal && pathname === item.route);
+      {sidebarLinks.map(({ label, route, icon: Icon }) => {
+        const isExternal = route.startsWith("http");
+        const isProfile = route === "/profile";
+        const href = isProfile && userId ? `${route}/${userId}` : route;
+        // Other people's profiles belong to the community, not to "Profile".
+        const isActive = isProfile
+          ? pathname === href || pathname === "/profile/edit"
+          : pathname === route || (route !== "/" && pathname.startsWith(route));
 
-        let route = item.route;
-
-        // Append userId for profile
-        if (item.route === "/profile" && userId) {
-          route = `${item.route}/${userId}`;
-        }
-
-        const linkContent = (
-          <>
-            <Image
-              src={item.imgURL}
-              alt={item.label}
-              width={20}
-              height={20}
-              className={cn({ "invert-colors": !isActive })}
-            />
-            <p
-              className={cn(
-                isActive ? "base-bold" : "base-bold text-primary-500",
-                !isMobileNav && "max-lg:hidden",
-                "flex items-center", // always flex
-                item.label === "Semper" &&
-                  "gap-1 transition-all duration-300 hover:gap-3"
-              )}
-            >
-              {item.label}
-              {item.label === "Semper" && (
-                <span className="ml-1">
-                  <ChevronRight width={20} />
-                </span>
-              )}
-            </p>
-          </>
-        );
-
-        const LinkComponent = isExternal ? (
-          <a
-            href={route.startsWith("http") ? route : `https://${route}`}
-            key={item.label}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={cn(
-              "text-dark300_light900",
-              "flex items-center justify-start gap-4 bg-transparent p-4"
-            )}
-          >
-            {linkContent}
-          </a>
-        ) : (
+        const link = (
           <Link
-            href={route}
-            key={item.label}
+            href={href}
+            aria-current={isActive ? "page" : undefined}
+            title={label}
+            {...(isExternal && {
+              target: "_blank",
+              rel: "noopener noreferrer",
+            })}
             className={cn(
+              "flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] leading-5 transition-colors",
               isActive
-                ? "primary-gradient rounded-lg text-light-900"
-                : "text-dark300_light900",
-              "flex items-center justify-start gap-4 bg-transparent p-3"
+                ? "bg-primary-100 font-semibold text-primary-500"
+                : "text-dark500_light700 font-medium hover:bg-light-800 dark:hover:bg-dark-300"
             )}
           >
-            {linkContent}
+            <Icon className="size-5 shrink-0" strokeWidth={1.8} aria-hidden />
+            <span className={cn(!isMobileNav && "max-lg:hidden")}>{label}</span>
           </Link>
         );
 
         return isMobileNav ? (
-          <SheetClose asChild key={item.label}>
-            {LinkComponent}
+          <SheetClose asChild key={label}>
+            {link}
           </SheetClose>
         ) : (
-          <React.Fragment key={item.label}>{LinkComponent}</React.Fragment>
+          <React.Fragment key={label}>{link}</React.Fragment>
         );
       })}
     </>
   );
 };
+
 export default NavLinks;

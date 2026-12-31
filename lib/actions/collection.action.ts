@@ -177,7 +177,11 @@ export async function getSavedQuestions(
 
     await Question.populate(items, [
       { path: "question.tags", model: "Tag", select: "_id name" },
-      { path: "question.author", model: "User", select: "_id name image" },
+      {
+        path: "question.author",
+        model: "User",
+        select: "_id name image isDemo",
+      },
     ]);
 
     return {

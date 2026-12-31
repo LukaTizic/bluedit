@@ -123,7 +123,7 @@ export async function getAnswers(params: GetAnswersParams): Promise<
       sortCriteria = { upvotes: -1, createdAt: -1 };
       break;
     default:
-      sortCriteria = { createdAt: -1 };
+      sortCriteria = { upvotes: -1, createdAt: -1 };
       break;
   }
 
@@ -131,7 +131,7 @@ export async function getAnswers(params: GetAnswersParams): Promise<
     const totalAnswers = await Answer.countDocuments({ question: questionId });
 
     const answers = await Answer.find({ question: questionId })
-      .populate("author", "_id name image")
+      .populate("author", "_id name image isDemo")
       .sort(sortCriteria)
       .skip(skip)
       .limit(limit);
