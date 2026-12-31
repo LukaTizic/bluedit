@@ -1,22 +1,31 @@
 import QuestionCard from "@/components/cards/QuestionCard";
 import DataRenderer from "@/components/DataDataRenderer";
 import CommonFilter from "@/components/filters/CommonFilter";
+import Pagination from "@/components/Pagination";
 import LocalSearch from "@/components/search/LocalSearch";
 import { CollectionFilters } from "@/constants/filters";
+import { EMPTY_COLLECTIONS } from "@/constants/states";
+import { auth } from "@/auth";
 import ROUTES from "@/constants/routes";
-import { EMPTY_QUESTION } from "@/constants/states";
+import { redirect } from "next/navigation";
 import { getSavedQuestions } from "@/lib/actions/collection.action";
+import { parsePage, parsePageSize } from "@/lib/utils";
 
 interface SearchParams {
   searchParams: Promise<{ [key: string]: string }>;
 }
 
 const Collections = async ({ searchParams }: SearchParams) => {
-  const { page, pageSize, query, filter } = await searchParams;
+  const session = await auth();
+  if (!session) redirect(ROUTES.SIGN_IN);
+
+  const { page: pageParam, pageSize, query, filter } = await searchParams;
+
+  const page = parsePage(pageParam);
 
   const { success, data, error } = await getSavedQuestions({
-    page: Number(page) || 1,
-    pageSize: Number(pageSize) || 10,
+    page,
+    pageSize: parsePageSize(pageSize),
     query: query || "",
     filter: filter || "",
   });
@@ -29,7 +38,6 @@ const Collections = async ({ searchParams }: SearchParams) => {
 
       <div className="mt-11 flex justify-between gap-5 max-sm:flex-col sm:items-center">
         <LocalSearch
-          route={ROUTES.COLLECTION}
           imgSrc="/icons/search.svg"
           placeholder="Search questions..."
           otherClasses="flex-1"
@@ -44,7 +52,7 @@ const Collections = async ({ searchParams }: SearchParams) => {
         success={success}
         error={error}
         data={collection}
-        empty={EMPTY_QUESTION}
+        empty={EMPTY_COLLECTIONS}
         render={(collection) => (
           <div className="mt-10 flex w-full flex-col gap-6">
             {collection.map((item) => (
@@ -53,6 +61,8 @@ const Collections = async ({ searchParams }: SearchParams) => {
           </div>
         )}
       />
+
+      <Pagination page={page} isNext={data?.isNext || false} />
     </>
   );
 };

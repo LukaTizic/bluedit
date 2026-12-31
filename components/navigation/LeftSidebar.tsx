@@ -2,9 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 import React from "react";
 
-import { auth, signOut } from "@/auth";
+import { auth } from "@/auth";
 import ROUTES from "@/constants/routes";
 
+import LogoutButton from "./LogoutButton";
 import NavLinks from "./navbar/NavLinks";
 import { Button } from "../ui/button";
 
@@ -18,25 +19,9 @@ const LeftSidebar = async () => {
         <NavLinks userId={userId} />
       </div>
 
-      {/*  TODO: ADD MODAL FOR SIGN OUT b*/}
       <div className="flex flex-col gap-3">
         {userId ? (
-          <form
-            action={async () => {
-              "use server";
-
-              await signOut();
-            }}
-          >
-            <Button
-              type="submit"
-              className="base-medium w-full !bg-transparent px-4 py-3 border-2 flex cursor-pointer hover:border-red-500"
-            >
-              <span className="primary-text-gradient max-lg:hidden ">
-                Logout
-              </span>
-            </Button>
-          </form>
+          <LogoutButton />
         ) : (
           <>
             <Button

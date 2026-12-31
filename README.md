@@ -1,4 +1,6 @@
-## Currently underdevelopment
+# Bluedit
+
+A question and answer community for developers.
 
 <div align="center">
     <img src="https://img.shields.io/badge/-TypeScript-black?style=for-the-badge&logoColor=white&logo=typescript&color=3178C6" alt="typescript" />
@@ -11,12 +13,25 @@
 
 </br>
 
+## Features
+
+- Sign up with email and password, GitHub or Google
+- Ask, edit and delete questions with a Markdown editor
+- Answer, vote and save questions to your collection
+- Reputation and badges, profiles with questions, answers and top tags
+- Search everything from the navbar, or search, filter and page through lists
+- Recommended questions based on your activity
+- Remote software jobs from [Remotive](https://remotive.com)
+
+## Getting started
+
+1. Copy `.env.example` to `.env.local` and fill it in. MongoDB has to be a
+   replica set, which MongoDB Atlas is by default.
+2. Install and start the app:
+
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
+
+The app runs on http://localhost:3000.

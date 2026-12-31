@@ -4,8 +4,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { MDXEditorMethods } from "@mdxeditor/editor";
 import { ReloadIcon } from "@radix-ui/react-icons";
 import dynamic from "next/dynamic";
-import Image from "next/image";
-import { useSession } from "next-auth/react";
 import { useRef, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -19,7 +17,6 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 
-import { api } from "@/lib/api";
 import { AnswerSchema } from "@/lib/validations";
 import { createAnswer } from "@/lib/actions/answers.action";
 import { toast } from "sonner";
@@ -30,15 +27,12 @@ const Editor = dynamic(() => import("@/components/editor"), {
 
 interface Props {
   questionId: string;
-  questionTitle: string;
-  questionContent: string;
 }
 
-const AnswerForm = ({ questionId, questionTitle, questionContent }: Props) => {
+const AnswerForm = ({ questionId }: Props) => {
   const [isAnswering, startAnsweringTransition] = useTransition();
-  const [isAISubmitting, setIsAISubmitting] = useState(false);
-  const session = useSession();
 
+  const [editorKey, setEditorKey] = useState(0);
   const editorRef = useRef<MDXEditorMethods>(null);
 
   const form = useForm<z.infer<typeof AnswerSchema>>({
@@ -57,6 +51,8 @@ const AnswerForm = ({ questionId, questionTitle, questionContent }: Props) => {
 
       if (result.success) {
         form.reset();
+        // The editor keeps its own copy of the text, so it has to start anew.
+        setEditorKey((key) => key + 1);
 
         toast("Success", {
           description: "Your answer has been posted successfully!",
@@ -88,6 +84,7 @@ const AnswerForm = ({ questionId, questionTitle, questionContent }: Props) => {
               <FormItem className="flex w-full flex-col gap-3">
                 <FormControl>
                   <Editor
+                    key={editorKey}
                     value={field.value}
                     editorRef={editorRef}
                     fieldChange={field.onChange}
@@ -99,7 +96,11 @@ const AnswerForm = ({ questionId, questionTitle, questionContent }: Props) => {
           />
 
           <div className="flex justify-end">
-            <Button type="submit" className="primary-gradient w-fit">
+            <Button
+              type="submit"
+              disabled={isAnswering}
+              className="primary-gradient w-fit cursor-pointer !text-light-900"
+            >
               {isAnswering ? (
                 <>
                   <ReloadIcon className="mr-2 size-4 animate-spin" />

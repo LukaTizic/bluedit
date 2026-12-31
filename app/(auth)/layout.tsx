@@ -7,7 +7,7 @@ const AuthLayout = ({ children }: { children: ReactNode }) => {
       <section className="light-border background-light800_dark200 shadow-light-100_dark100 min-w-full rounded-[10px] border px-4 py-10 shadow-md sm:min-w-[520px] sm:px-8">
         <div className="flex items-center justify-between gap-2">
           <div className="space-y-2.5">
-            <h1 className="h2-bold text-dark-100_light900">
+            <h1 className="h2-bold text-dark100_light900">
               Join Blue<span className="text-primary-500">dit</span>
             </h1>
             <p className="paragraph-regular text-dark500_light400">
@@ -16,8 +16,6 @@ const AuthLayout = ({ children }: { children: ReactNode }) => {
           </div>
         </div>
         {children}
-        {/* TODO: Add social authentication */}
-        {/* TODO: fix accounts for oAuth */}
         <SocialAuthForm />
       </section>
     </main>

@@ -10,7 +10,7 @@ const SaveQuestion = ({
   questionId,
   hasSavedQuestionPromise,
 }: {
-  questionId: String;
+  questionId: string;
   hasSavedQuestionPromise: Promise<ActionResponse<{ saved: boolean }>>;
 }) => {
   const session = useSession();

@@ -1,3 +1,4 @@
+import { BADGE_CRITERIA, BadgeCriteria } from "@/constants/badges";
 import { techMap } from "@/constants/techMap";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
@@ -81,4 +82,35 @@ export const formatNumber = (number: number) => {
   } else {
     return number.toString();
   }
+};
+
+// User input goes into regular expressions for search and tag matching, so
+// characters such as the pluses in "c++" have to be taken literally.
+export const escapeRegex = (value: string) =>
+  value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+export const parsePage = (value?: string) => {
+  const page = Math.floor(Number(value));
+
+  return page > 0 && page < 10000 ? page : 1;
+};
+
+export const parsePageSize = (value?: string) => {
+  const pageSize = Math.floor(Number(value));
+
+  return pageSize > 0 && pageSize <= 50 ? pageSize : 10;
+};
+
+export const assignBadges = (counts: Record<BadgeCriteria, number>): Badges => {
+  const badges: Badges = { GOLD: 0, SILVER: 0, BRONZE: 0 };
+
+  for (const criteria of Object.keys(BADGE_CRITERIA) as BadgeCriteria[]) {
+    for (const level of Object.keys(badges) as (keyof Badges)[]) {
+      if (counts[criteria] >= BADGE_CRITERIA[criteria][level]) {
+        badges[level] += 1;
+      }
+    }
+  }
+
+  return badges;
 };

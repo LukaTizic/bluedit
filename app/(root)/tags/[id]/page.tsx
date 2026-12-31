@@ -1,21 +1,27 @@
 import QuestionCard from "@/components/cards/QuestionCard";
 import DataRenderer from "@/components/DataDataRenderer";
+import Pagination from "@/components/Pagination";
 import LocalSearch from "@/components/search/LocalSearch";
-import ROUTES from "@/constants/routes";
 import { EMPTY_QUESTION } from "@/constants/states";
 import { getTagQuestions } from "@/lib/actions/tag.action";
+import { notFound } from "next/navigation";
 import React from "react";
+import { parsePage, parsePageSize } from "@/lib/utils";
 
 const Page = async ({ params, searchParams }: RouteParams) => {
   const { id } = await params;
-  const { page, pageSize, query } = await searchParams;
+  const { page: pageParam, pageSize, query } = await searchParams;
+
+  const page = parsePage(pageParam);
 
   const { success, data, error } = await getTagQuestions({
     tagId: id,
-    page: Number(page) || 1,
-    pageSize: Number(pageSize) || 10,
+    page,
+    pageSize: parsePageSize(pageSize),
     query,
   });
+
+  if (error && !data) notFound();
 
   const { tag, questions } = data || {};
   return (
@@ -28,11 +34,9 @@ const Page = async ({ params, searchParams }: RouteParams) => {
 
       <section className="mt-11">
         <LocalSearch
-          route={ROUTES.TAG(id)}
           imgSrc="/icons/search.svg"
           placeholder="Search questions..."
           otherClasses="flex-1"
-          iconPosition="left"
         />
       </section>
 
@@ -49,6 +53,8 @@ const Page = async ({ params, searchParams }: RouteParams) => {
           </div>
         )}
       />
+
+      <Pagination page={page} isNext={data?.isNext || false} />
     </>
   );
 };

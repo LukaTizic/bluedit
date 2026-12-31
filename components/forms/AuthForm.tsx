@@ -26,12 +26,6 @@ import Link from "next/link";
 import ROUTES from "@/constants/routes";
 import { useRouter } from "next/navigation";
 
-const formSchema = z.object({
-  username: z.string().min(2, {
-    message: "Username must be at least 2 characters.",
-  }),
-});
-
 interface AuthFormProps<T extends FieldValues> {
   schema: ZodType<T>;
   defaultValues: T;
@@ -65,7 +59,7 @@ const AuthForm = <T extends FieldValues>({
 
       router.push(ROUTES.HOME);
     } else {
-      toast(`Error ${result?.status}`, {
+      toast.error(`${formType === "SIGN_IN" ? "Sign in" : "Sign up"} failed`, {
         description: result?.error?.message,
       });
     }
@@ -121,7 +115,7 @@ const AuthForm = <T extends FieldValues>({
         </Button>
         {formType === "SIGN_IN" ? (
           <p className="text-center">
-            Don't have an account?{" "}
+            Don&apos;t have an account?{" "}
             <Link
               href={ROUTES.SIGN_UP}
               className="paragraph-semibold primary-text-gradient"

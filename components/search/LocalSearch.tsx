@@ -1,88 +1,62 @@
 "use client";
-import React, { useEffect, useState } from "react";
-import { Input } from "../ui/input";
+
 import Image from "next/image";
-import { useSearchParams, useRouter, usePathname } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+
 import { formUrlQuery, removeKeysFromUrlQuery } from "@/lib/url";
+import { cn } from "@/lib/utils";
+
+import { Input } from "../ui/input";
 
 interface Props {
-  route: string;
   imgSrc: string;
   placeholder: string;
   otherClasses?: string;
-  iconPosition?: "left" | "right";
 }
 
-const LocalSearch = ({
-  route,
-  imgSrc,
-  placeholder,
-  otherClasses,
-  iconPosition,
-}: Props) => {
-  const pathname = usePathname();
+const LocalSearch = ({ imgSrc, placeholder, otherClasses }: Props) => {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const params = searchParams.toString();
   const query = searchParams.get("query") || "";
 
   const [searchQuery, setSearchQuery] = useState(query);
 
   useEffect(() => {
-    const delayDebounceFn = setTimeout(() => {
-      if (searchQuery) {
-        const newUrl = formUrlQuery({
-          params: searchParams.toString(),
-          key: "query",
-          value: searchQuery,
-        });
+    const value = searchQuery.trim();
+    // Nothing to do on the first render, or when only the page or filter changed.
+    if (value === query) return;
 
-        router.push(newUrl, { scroll: false });
-      } else {
-        if (pathname === route) {
-          const newUrl = removeKeysFromUrlQuery({
-            params: searchParams.toString(),
-            keysToRemove: ["query"],
-          });
+    const timeout = setTimeout(() => {
+      const newUrl = value
+        ? formUrlQuery({ params, key: "query", value })
+        : removeKeysFromUrlQuery({ params, keysToRemove: ["query"] });
 
-          router.push(newUrl, { scroll: false });
-        }
-      }
+      router.replace(newUrl, { scroll: false });
     }, 300);
 
-    return () => clearTimeout(delayDebounceFn);
-  }, [searchQuery, router, route, searchParams, pathname]);
+    return () => clearTimeout(timeout);
+  }, [searchQuery, query, params, router]);
 
   return (
     <div
-      className={`background-light800_darkgradient flex min-h-[56px] grow items-center gap-4 rounded-[10px] px-4 ${otherClasses}`}
-    >
-      {iconPosition === "left" && (
-        <Image
-          src={imgSrc}
-          width={24}
-          height={24}
-          alt="Search"
-          className="cursor-pointer"
-        />
+      className={cn(
+        "background-light800_darkgradient flex min-h-[56px] grow items-center gap-4 rounded-[10px] px-4",
+        otherClasses
       )}
+    >
+      <Image src={imgSrc} width={24} height={24} alt="" />
 
       <Input
         type="text"
+        aria-label={placeholder}
         placeholder={placeholder}
+        maxLength={200}
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}
-        className="paragraph-regular no-focus placeholder text-dark400_light700 border-none shadow-none outline-none bg-transparent"
+        className="paragraph-regular no-focus placeholder text-dark400_light700 border-none bg-transparent shadow-none outline-none"
       />
-
-      {iconPosition === "right" && (
-        <Image
-          src={imgSrc}
-          width={15}
-          height={15}
-          alt="Search"
-          className="cursor-pointer"
-        />
-      )}
     </div>
   );
 };

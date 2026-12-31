@@ -1,25 +1,27 @@
 import TagCard from "@/components/cards/TagCard";
 import DataRenderer from "@/components/DataDataRenderer";
 import CommonFilter from "@/components/filters/CommonFilter";
+import Pagination from "@/components/Pagination";
 import LocalSearch from "@/components/search/LocalSearch";
 import { TagFilters } from "@/constants/filters";
-import ROUTES from "@/constants/routes";
 import { EMPTY_TAGS } from "@/constants/states";
 import { getTags } from "@/lib/actions/tag.action";
 import React from "react";
+import { parsePage, parsePageSize } from "@/lib/utils";
 
 const Tags = async ({ searchParams }: RouteParams) => {
-  const { page, pageSize, query, filter } = await searchParams;
+  const { page: pageParam, pageSize, query, filter } = await searchParams;
+
+  const page = parsePage(pageParam);
 
   const { success, data, error } = await getTags({
-    page: Number(page) || 1,
-    pageSize: Number(pageSize) || 10,
+    page,
+    pageSize: parsePageSize(pageSize),
     query,
     filter,
   });
 
   const { tags } = data || {};
-  console.log("tags", JSON.stringify(tags, null, 2));
 
   return (
     <>
@@ -27,10 +29,8 @@ const Tags = async ({ searchParams }: RouteParams) => {
 
       <section className="mt-11 flex justify-between gap-5 max-sm:flex-col sm:items-center">
         <LocalSearch
-          route={ROUTES.TAGS}
           imgSrc="/icons/search.svg"
           placeholder="Search by tag name"
-          iconPosition="left"
           otherClasses="flex-1"
         />
         <CommonFilter
@@ -51,6 +51,8 @@ const Tags = async ({ searchParams }: RouteParams) => {
           </div>
         )}
       />
+
+      <Pagination page={page} isNext={data?.isNext || false} />
     </>
   );
 };

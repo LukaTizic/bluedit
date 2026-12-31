@@ -57,7 +57,7 @@ const HomeFilter = () => {
   };
 
   return (
-    <div className="mt-10 hidden flex-wrap gap-3 sm:flex">
+    <div className="mt-10 hidden flex-wrap gap-3 md:flex">
       {filters.map((filter) => (
         <Button
           key={filter.name}
@@ -75,6 +75,7 @@ const HomeFilter = () => {
       {active && (
         <Button
           className="bg-light-800 text-light-500 hover:bg-light-800 dark:bg-dark-300 dark:text-light-500 dark:hover:bg-dark-300"
+          aria-label="Clear filter"
           onClick={() => removeAllFilters()}
         >
           <CircleX />

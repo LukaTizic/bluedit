@@ -40,10 +40,12 @@ const RootLayout = async ({ children }: { children: ReactNode }) => {
           href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css"
         />
       </head>
-      <SessionProvider session={session}>
-        <body
-          className={`${inter.className} ${spaceGrotesk.variable}  antialiased`}
-        >
+      <body
+        className={`${inter.className} ${spaceGrotesk.variable}  antialiased`}
+      >
+        {/* The provider only reads the session once, so it needs a new key when
+            the user signs in or out without a page reload. */}
+        <SessionProvider key={session?.user?.id} session={session}>
           <ThemeProvider
             attribute="class"
             defaultTheme="system"
@@ -52,9 +54,9 @@ const RootLayout = async ({ children }: { children: ReactNode }) => {
           >
             {children}
           </ThemeProvider>
-          <Toaster />
-        </body>
-      </SessionProvider>
+        </SessionProvider>
+        <Toaster />
+      </body>
     </html>
   );
 };

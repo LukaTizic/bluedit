@@ -1,8 +1,7 @@
-import { LogOut } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
-import { auth, signOut } from "@/auth";
+import { auth } from "@/auth";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -13,6 +12,7 @@ import {
 } from "@/components/ui/sheet";
 import ROUTES from "@/constants/routes";
 
+import LogoutButton from "../LogoutButton";
 import NavLinks from "./NavLinks";
 
 const MobileNavigation = async () => {
@@ -21,13 +21,15 @@ const MobileNavigation = async () => {
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <Image
-          src="/icons/hamburger.svg"
-          width={36}
-          height={36}
-          alt="Menu"
-          className="invert-colors sm:hidden"
-        />
+        <button type="button" aria-label="Menu" className="sm:hidden">
+          <Image
+            src="/icons/hamburger.svg"
+            width={36}
+            height={36}
+            alt=""
+            className="invert-colors"
+          />
+        </button>
       </SheetTrigger>
       <SheetContent
         side="left"
@@ -43,27 +45,13 @@ const MobileNavigation = async () => {
         <div className="no-scrollbar flex h-[calc(100vh-80px)] flex-col justify-between overflow-y-auto">
           <SheetClose asChild>
             <section className="flex h-full flex-col gap-3 pt-16">
-              <NavLinks isMobileNav />
+              <NavLinks isMobileNav userId={userId} />
             </section>
           </SheetClose>
 
           <div className="flex flex-col gap-3">
             {userId ? (
-              <form
-                action={async () => {
-                  "use server";
-
-                  await signOut();
-                }}
-              >
-                <Button
-                  type="submit"
-                  className="base-medium w-fit !bg-transparent px-4 py-3"
-                >
-                  <LogOut className="size-5 text-black dark:text-white" />
-                  <span className="text-dark300_light900">Logout</span>
-                </Button>
-              </form>
+              <LogoutButton isMobileNav />
             ) : (
               <>
                 <SheetClose asChild>

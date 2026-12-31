@@ -1,6 +1,6 @@
 "use server";
 
-import mongoose, { ClientSession } from "mongoose";
+import mongoose from "mongoose";
 import { revalidatePath } from "next/cache";
 
 import ROUTES from "@/constants/routes";
@@ -8,47 +8,13 @@ import { Answer, Question, Vote } from "@/database";
 
 import action from "../handlers/action";
 import handleError from "../handlers/error";
+import { NotFoundError } from "../http-errors";
 import {
-  CreateVoteSchema,
-  HasVotedSchema,
-  UpdateVoteCountSchema,
-} from "../validations";
-
-export async function updateVoteCount(
-  params: UpdateVoteCountParams,
-  session?: ClientSession
-): Promise<ActionResponse> {
-  const validationResult = await action({
-    params,
-    schema: UpdateVoteCountSchema,
-  });
-
-  if (validationResult instanceof Error) {
-    return handleError(validationResult) as ErrorResponse;
-  }
-
-  const { targetId, targetType, voteType, change } = validationResult.params!;
-
-  const Model = targetType === "question" ? Question : Answer;
-  const voteField = voteType === "upvote" ? "upvotes" : "downvotes";
-
-  try {
-    const result = await Model.findByIdAndUpdate(
-      targetId,
-      { $inc: { [voteField]: change } },
-      { new: true, session }
-    );
-
-    if (!result)
-      return handleError(
-        new Error("Failed to update vote count")
-      ) as ErrorResponse;
-
-    return { success: true };
-  } catch (error) {
-    return handleError(error) as ErrorResponse;
-  }
-}
+  changeReputation,
+  recordInteraction,
+  REPUTATION,
+} from "../interactions";
+import { CreateVoteSchema, HasVotedSchema } from "../validations";
 
 export async function createVote(
   params: CreateVoteParams
@@ -64,74 +30,77 @@ export async function createVote(
   }
 
   const { targetId, targetType, voteType } = validationResult.params!;
-  const userId = validationResult.session?.user?.id;
-
-  if (!userId) return handleError(new Error("Unauthorized")) as ErrorResponse;
-
-  const session = await mongoose.startSession();
-  session.startTransaction();
+  const userId = validationResult.session!.user!.id!;
 
   try {
-    const existingVote = await Vote.findOne({
-      author: userId,
-      actionId: targetId,
-      actionType: targetType,
-    }).session(session);
+    let questionId = targetId;
 
-    if (existingVote) {
-      if (existingVote.voteType === voteType) {
-        // If the user has already voted with the same voteType, remove the vote
-        await Vote.deleteOne({ _id: existingVote._id }).session(session);
-        await updateVoteCount(
-          { targetId, targetType, voteType, change: -1 },
-          session
+    await mongoose.connection.transaction(async (session) => {
+      const target =
+        targetType === "question"
+          ? await Question.findById(targetId).session(session)
+          : await Answer.findById(targetId).session(session);
+
+      if (!target) {
+        throw new NotFoundError(
+          targetType === "question" ? "Question" : "Answer"
         );
-      } else {
-        // If the user has already voted with a different voteType, update the vote
-        await Vote.findByIdAndUpdate(
-          existingVote._id,
-          { voteType },
-          { new: true, session }
-        );
-        await updateVoteCount(
-          { targetId, targetType, voteType: existingVote.voteType, change: -1 },
-          session
-        );
-        await updateVoteCount(
-          { targetId, targetType, voteType, change: 1 },
+      }
+
+      if (targetType === "answer") questionId = target.question.toString();
+
+      const vote = {
+        author: userId,
+        actionId: targetId,
+        actionType: targetType,
+      };
+      const existingVote = await Vote.findOne(vote).session(session);
+      const previous = existingVote?.voteType as
+        CreateVoteParams["voteType"] | undefined;
+
+      // Voting the same way twice takes the vote back.
+      const current = previous === voteType ? undefined : voteType;
+
+      if (existingVote) {
+        await Vote.deleteOne({ _id: existingVote._id }, { session });
+      }
+      if (current) {
+        await Vote.create([{ ...vote, voteType: current }], { session });
+        await recordInteraction(
+          {
+            user: userId,
+            action: current,
+            actionId: targetId,
+            actionType: targetType,
+          },
           session
         );
       }
-    } else {
-      // If the user has not voted yet, create a new vote
-      await Vote.create(
-        [
-          {
-            author: userId,
-            actionId: targetId,
-            actionType: targetType,
-            voteType,
-          },
-        ],
-        {
-          session,
-        }
-      );
-      await updateVoteCount(
-        { targetId, targetType, voteType, change: 1 },
-        session
-      );
-    }
 
-    await session.commitTransaction();
-    session.endSession();
+      const change = (type: CreateVoteParams["voteType"]) =>
+        Number(current === type) - Number(previous === type);
 
-    revalidatePath(ROUTES.QUESTION(targetId));
+      target.upvotes += change("upvote");
+      target.downvotes += change("downvote");
+      await target.save({ session });
+
+      const authorId = target.author.toString();
+
+      // Votes on your own posts don't earn anything.
+      if (authorId !== userId) {
+        await changeReputation(
+          authorId,
+          change("upvote") * REPUTATION.UPVOTE_RECEIVED +
+            change("downvote") * REPUTATION.DOWNVOTE_RECEIVED,
+          session
+        );
+      }
+    });
+
+    revalidatePath(ROUTES.QUESTION(questionId));
 
     return { success: true };
   } catch (error) {
-    await session.abortTransaction();
-    session.endSession();
     return handleError(error) as ErrorResponse;
   }
 }
@@ -159,18 +128,11 @@ export async function hasVoted(
       actionType: targetType,
     });
 
-    if (!vote) {
-      return {
-        success: false,
-        data: { hasUpvoted: false, hasDownvoted: false },
-      };
-    }
-
     return {
       success: true,
       data: {
-        hasUpvoted: vote.voteType === "upvote",
-        hasDownvoted: vote.voteType === "downvote",
+        hasUpvoted: vote?.voteType === "upvote",
+        hasDownvoted: vote?.voteType === "downvote",
       },
     };
   } catch (error) {

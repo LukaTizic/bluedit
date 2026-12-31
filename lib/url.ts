@@ -14,6 +14,9 @@ export const formUrlQuery = ({ params, key, value }: UrlQueryParams) => {
   const queryString = qs.parse(params);
 
   queryString[key] = value;
+  // A new search or filter starts again at the first page.
+  if (key !== "page") delete queryString.page;
+
   return qs.stringifyUrl({
     url: window.location.pathname,
     query: queryString,
@@ -26,7 +29,7 @@ export const removeKeysFromUrlQuery = ({
 }: RemoveUrlQueryParams) => {
   const queryString = qs.parse(params);
 
-  keysToRemove.forEach((key) => {
+  [...keysToRemove, "page"].forEach((key) => {
     delete queryString[key];
   });
 

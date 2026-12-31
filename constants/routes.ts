@@ -7,10 +7,14 @@ const ROUTES = {
   COMMUNITY: "/community",
   TAGS: "/tags",
   JOBS: "/jobs",
+  MY_PROFILE: "/profile",
+  EDIT_PROFILE: "/profile/edit",
   PROFILE: (id: string) => `/profile/${id}`,
   QUESTION: (id: string) => `/questions/${id}`,
+  EDIT_QUESTION: (id: string) => `/questions/${id}/edit`,
+  ANSWER: (questionId: string, answerId: string) =>
+    `/questions/${questionId}#answer-${answerId}`,
   TAG: (id: string) => `/tags/${id}`,
-  SIGN_IN_WITH_OAUTH: `signin-with-oauth`,
 };
 
 export default ROUTES;

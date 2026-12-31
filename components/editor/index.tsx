@@ -98,7 +98,9 @@ const Editor = ({ value, editorRef, fieldChange, ...props }: Props) => {
                       <UndoRedo />
                       <Separator />
 
-                      <BoldItalicUnderlineToggles />
+                      <BoldItalicUnderlineToggles
+                        options={["Bold", "Italic"]}
+                      />
                       <Separator />
 
                       <ListsToggle />

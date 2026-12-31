@@ -1,6 +1,7 @@
 interface Tag {
   _id: string;
   name: string;
+  questions?: number;
 }
 
 interface Author {
@@ -54,6 +55,7 @@ interface PaginatedSearchParams {
 interface Answer {
   _id: string;
   author: Author;
+  question: string;
   content: string;
   createdAt: Date;
   upvotes: number;
@@ -64,16 +66,49 @@ interface User {
   _id: string;
   name: string;
   username: string;
-  email: string;
   bio?: string;
   image?: string;
   location?: string;
   portfolio?: string;
   reputation?: number;
+  createdAt: Date;
 }
 
 interface Collection {
   _id: string;
   author: string | Author;
   question: Question;
+}
+
+interface Badges {
+  GOLD: number;
+  SILVER: number;
+  BRONZE: number;
+}
+
+interface UserStats {
+  totalQuestions: number;
+  totalAnswers: number;
+  badges: Badges;
+}
+
+interface Job {
+  id: number;
+  url: string;
+  title: string;
+  company: string;
+  type: string;
+  location: string;
+  salary: string;
+  summary: string;
+  publishedAt: string;
+}
+
+type GlobalSearchType = "question" | "answer" | "user" | "tag";
+
+interface GlobalSearchResult {
+  id: string;
+  type: GlobalSearchType;
+  title: string;
+  href: string;
 }

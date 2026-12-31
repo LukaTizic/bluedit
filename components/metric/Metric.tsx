@@ -4,14 +4,13 @@ import Link from "next/link";
 import React from "react";
 
 interface Props {
-  imgUrl: string;
+  imgUrl?: string;
   alt: string;
   value: string | number;
   title: string;
   href?: string;
   textStyles: string;
   imgStyles?: string;
-  isAuthor?: boolean;
   titleStyles?: string;
 }
 
@@ -23,17 +22,20 @@ const Metric = ({
   href,
   textStyles,
   imgStyles,
-  isAuthor,
   titleStyles,
 }: Props) => {
   const metricContent = (
     <>
       <Image
-        src={imgUrl}
+        src={imgUrl || "/icons/user.svg"}
         width={16}
         height={16}
         alt={alt}
-        className={`rounded-full object-contain ${imgStyles}`}
+        className={cn(
+          "rounded-full object-contain",
+          !imgUrl && "invert-colors",
+          imgStyles
+        )}
       />
 
       <p className={`${textStyles} flex items-center gap-1`}>

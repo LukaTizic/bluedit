@@ -2,14 +2,16 @@
 
 import bcrypt from "bcryptjs";
 import mongoose from "mongoose";
+import { AuthError } from "next-auth";
 
-import { signIn } from "@/auth";
+import ROUTES from "@/constants/routes";
+import { signIn, signOut } from "@/auth";
 import Account from "@/database/account.model";
 import User from "@/database/user.model";
 
 import action from "../handlers/action";
 import handleError from "../handlers/error";
-import { NotFoundError } from "../http-errors";
+import { RequestError, UnauthorizedError } from "../http-errors";
 import { SignInSchema, SignUpSchema } from "../validations";
 
 export async function signUpWithCredentials(
@@ -30,13 +32,13 @@ export async function signUpWithCredentials(
     const existingUser = await User.findOne({ email }).session(session);
 
     if (existingUser) {
-      throw new Error("User already exists");
+      throw new RequestError(409, "User already exists");
     }
 
     const existingUsername = await User.findOne({ username }).session(session);
 
     if (existingUsername) {
-      throw new Error("Username already exists");
+      throw new RequestError(409, "Username already exists");
     }
 
     const hashedPassword = await bcrypt.hash(password, 12);
@@ -59,10 +61,6 @@ export async function signUpWithCredentials(
     );
 
     await session.commitTransaction();
-
-    await signIn("credentials", { email, password, redirect: false });
-
-    return { success: true };
   } catch (error) {
     await session.abortTransaction();
 
@@ -70,6 +68,8 @@ export async function signUpWithCredentials(
   } finally {
     await session.endSession();
   }
+
+  return signInWithCredentials({ email, password });
 }
 
 export async function signInWithCredentials(
@@ -84,28 +84,21 @@ export async function signInWithCredentials(
   const { email, password } = validationResult.params!;
 
   try {
-    const existingUser = await User.findOne({ email });
-
-    if (!existingUser) throw new NotFoundError("User");
-
-    const existingAccount = await Account.findOne({
-      provider: "credentials",
-      providerAccountId: email,
-    });
-
-    if (!existingAccount) throw new NotFoundError("Account");
-
-    const passwordMatch = await bcrypt.compare(
-      password,
-      existingAccount.password
-    );
-
-    if (!passwordMatch) throw new Error("Password does not match");
-
+    // The email and password are checked by the Credentials provider in auth.ts.
     await signIn("credentials", { email, password, redirect: false });
 
     return { success: true };
   } catch (error) {
+    if (error instanceof AuthError) {
+      return handleError(
+        new UnauthorizedError("Invalid email or password")
+      ) as ErrorResponse;
+    }
+
     return handleError(error) as ErrorResponse;
   }
+}
+
+export async function signOutUser() {
+  await signOut({ redirectTo: ROUTES.HOME });
 }

@@ -54,23 +54,31 @@ const QuestionForm = ({ question, isEdit = false }: Params) => {
     field: { value: string[] }
   ) => {
     const tagInput = e.currentTarget.value.trim();
-    console.log(field, e);
     if (e.key === "Enter") {
       e.preventDefault();
 
-      if (tagInput && tagInput.length < 15 && !field.value.includes(tagInput)) {
+      if (field.value.length >= 3) {
+        form.setError("tags", {
+          type: "manual",
+          message: "Cannot add more than 3 tags.",
+        });
+      } else if (
+        tagInput &&
+        tagInput.length <= 15 &&
+        !field.value.includes(tagInput)
+      ) {
         form.setValue("tags", [...field.value, tagInput]);
         e.currentTarget.value = "";
         form.clearErrors("tags");
       } else if (tagInput.length > 15) {
         form.setError("tags", {
           type: "manual",
-          message: "Tag should be less than 15 characters.",
+          message: "Tag cannot exceed 15 characters.",
         });
       } else if (field.value.includes(tagInput)) {
         form.setError("tags", {
           type: "manual",
-          message: "Tag already exist.",
+          message: "Tag already exists.",
         });
       }
     }
@@ -102,8 +110,7 @@ const QuestionForm = ({ question, isEdit = false }: Params) => {
           toast("Success", {
             description: "Question updated successfully",
           });
-          //@ts-ignore
-          if (result.data) router.push(ROUTES.QUESTION(result.data._id));
+          router.push(ROUTES.QUESTION(question._id));
         } else {
           toast(`Error ${result.status}`, {
             description: result.error?.message || "Something went wrong.",

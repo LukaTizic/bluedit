@@ -1,5 +1,3 @@
-"use server";
-
 import { Session } from "next-auth";
 import { ZodError, ZodSchema } from "zod";
 
@@ -17,16 +15,18 @@ type ActionOptions<T> = {
 // 1. Checking whether the schema and params are provided and validated.
 // 2. Checking whether the user is authorized.
 // 3. Connecting to the database.
-// 4. Returning the params and session.
+// 4. Returning the validated params and session.
 
 async function action<T>({
   params,
   schema,
   authorize = false,
 }: ActionOptions<T>) {
-  if (schema && params) {
+  let validatedParams = params;
+
+  if (schema) {
     try {
-      schema.parse(params);
+      validatedParams = schema.parse(params);
     } catch (error) {
       if (error instanceof ZodError) {
         return new ValidationError(
@@ -50,7 +50,7 @@ async function action<T>({
 
   await dbConnect();
 
-  return { params, session };
+  return { params: validatedParams, session };
 }
 
 export default action;

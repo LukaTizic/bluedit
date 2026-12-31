@@ -1,4 +1,6 @@
 import { FilterQuery } from "mongoose";
+import { NotFoundError } from "../http-errors";
+import { escapeRegex } from "../utils";
 import action from "../handlers/action";
 import handleError from "../handlers/error";
 import {
@@ -19,22 +21,23 @@ export const getTags = async (
     return handleError(validationResult) as ErrorResponse;
   }
 
-  const { page = 1, pageSize = 10, query, filter } = params;
+  const { page = 1, pageSize = 10, query, filter } = validationResult.params!;
 
   const skip = (Number(page) - 1) * pageSize;
   const limit = Number(pageSize);
 
-  const filterQuery: FilterQuery<typeof Tag> = {};
+  // Tags stay in the database when their last question is deleted.
+  const filterQuery: FilterQuery<typeof Tag> = { questions: { $gt: 0 } };
 
   if (query) {
-    filterQuery.$or = [{ name: { $regex: query, $options: "i" } }];
+    filterQuery.$or = [{ name: { $regex: escapeRegex(query), $options: "i" } }];
   }
 
   let sortCriteria = {};
 
   switch (filter) {
     case "popular":
-      sortCriteria = { questions: -1 };
+      sortCriteria = { questions: -1, name: 1 };
       break;
     case "recent":
       sortCriteria = { createdAt: -1 };
@@ -46,7 +49,7 @@ export const getTags = async (
       sortCriteria = { name: 1 };
       break;
     default:
-      sortCriteria = { questions: -1 };
+      sortCriteria = { questions: -1, name: 1 };
       break;
   }
 
@@ -86,21 +89,21 @@ export const getTagQuestions = async (
     return handleError(validationResult) as ErrorResponse;
   }
 
-  const { tagId, page = 1, pageSize = 10, query } = params;
+  const { tagId, page = 1, pageSize = 10, query } = validationResult.params!;
 
   const skip = (Number(page) - 1) * pageSize;
   const limit = Number(pageSize);
 
   try {
     const tag = await Tag.findById(tagId);
-    if (!tag) throw new Error("Tag not found.");
+    if (!tag) throw new NotFoundError("Tag");
 
     const filterQuery: FilterQuery<typeof Question> = {
       tags: { $in: [tagId] },
     };
 
     if (query) {
-      filterQuery.title = { $regex: query, $options: "i" };
+      filterQuery.title = { $regex: escapeRegex(query), $options: "i" };
     }
 
     const totalQuestions = await Question.countDocuments(filterQuery);
@@ -111,6 +114,7 @@ export const getTagQuestions = async (
         { path: "author", select: "name image" },
         { path: "tags", select: "name" },
       ])
+      .sort({ createdAt: -1, _id: -1 })
       .skip(skip)
       .limit(limit);
 

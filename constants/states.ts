@@ -31,29 +31,38 @@ export const EMPTY_QUESTION = {
 
 export const EMPTY_TAGS = {
   title: "No Tags Found",
-  message: "The tag cloud is empty. Add some keywords to make it rain.",
+  message: "Tags show up here as soon as a question uses them.",
   button: {
-    text: "Create Tag",
-    href: ROUTES.TAGS,
+    text: "Ask a Question",
+    href: ROUTES.ASK_QUESTION,
   },
 };
 
 export const EMPTY_ANSWERS = {
   title: "No Answers Found",
-  message: "The answer cloud is empty. Add some keywords to make it rain.",
+  message: "Nobody has answered yet. Be the first to help out.",
 };
 
 export const EMPTY_COLLECTIONS = {
   title: "Collections Are Empty",
-  message:
-    "Looks like you haven’t created any collections yet. Start curating something extraordinary today",
+  message: "Save a question with the star icon and it will show up here.",
   button: {
-    text: "Save to Collection",
-    href: ROUTES.COLLECTION,
+    text: "Browse Questions",
+    href: ROUTES.HOME,
   },
 };
 
 export const EMPTY_USERS = {
   title: "No user found.",
-  message: "You're the only one here.",
+  message: "Nobody matches this search.",
+};
+
+export const EMPTY_USER_ANSWERS = {
+  title: "No Answers Yet",
+  message: "Answers show up here as soon as they are posted.",
+};
+
+export const EMPTY_JOBS = {
+  title: "No Jobs Found",
+  message: "No open position matches this search. Try another keyword.",
 };

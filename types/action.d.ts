@@ -4,7 +4,7 @@ interface SignInWithOAuthParams {
   user: {
     email: string;
     name: string;
-    image: string;
+    image?: string;
     username: string;
   };
 }
@@ -53,10 +53,6 @@ interface CreateVoteParams {
   voteType: "upvote" | "downvote";
 }
 
-interface UpdateVoteCountParams extends CreateVoteParams {
-  change: 1 | -1;
-}
-
 type HasVotedParams = Pick<CreateVoteParams, "targetId" | "targetType">;
 
 interface HasVotedResponse {
@@ -65,5 +61,34 @@ interface HasVotedResponse {
 }
 
 interface CollectionBaseParams {
-  questionId: String;
+  questionId: string;
+}
+
+interface DeleteQuestionParams {
+  questionId: string;
+}
+
+interface DeleteAnswerParams {
+  answerId: string;
+}
+
+interface GetUserParams {
+  userId: string;
+}
+
+interface GetUserItemsParams extends PaginatedSearchParams {
+  userId: string;
+}
+
+interface UpdateUserParams {
+  name: string;
+  username: string;
+  portfolio?: string;
+  location?: string;
+  bio?: string;
+}
+
+interface GlobalSearchParams {
+  query: string;
+  type?: GlobalSearchType | null;
 }

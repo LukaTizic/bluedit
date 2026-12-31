@@ -1,8 +1,9 @@
 import AllAnswers from "@/components/answers/AllAnswers";
 import React, { Suspense } from "react";
 import { after } from "next/server";
-import { redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 
+import { auth } from "@/auth";
 import TagCard from "@/components/cards/TagCard";
 import { Preview } from "@/components/editor/Preview";
 import AnswerForm from "@/components/forms/AnswerForm";
@@ -13,23 +14,39 @@ import ROUTES from "@/constants/routes";
 import { getAnswers } from "@/lib/actions/answers.action";
 import { getQuestion, incrementViews } from "@/lib/actions/question.action";
 import { hasVoted } from "@/lib/actions/vote.action";
-import { formatNumber, getTimeStamp } from "@/lib/utils";
+import { recordInteraction } from "@/lib/interactions";
+import { formatNumber, getTimeStamp, parsePage } from "@/lib/utils";
 import Link from "next/link";
 import SaveQuestion from "@/components/questions/SaveQuestion";
+import EditDeleteAction from "@/components/user/EditDeleteAction";
 import { hasSavedQuestion } from "@/lib/actions/collection.action";
 
-const QuestionDetails = async ({ params }: RouteParams) => {
+const QuestionDetails = async ({ params, searchParams }: RouteParams) => {
   const { id } = await params;
-
-  after(async () => {
-    await incrementViews({ questionId: id });
-  });
+  const { page: pageParam, filter } = await searchParams;
+  const page = parsePage(pageParam);
 
   const { success, data: question } = await getQuestion({ questionId: id });
 
   if (!success || !question) {
-    return redirect("/404");
+    return notFound();
   }
+
+  const session = await auth();
+  const userId = session?.user?.id;
+
+  after(async () => {
+    await incrementViews({ questionId: id });
+
+    if (userId) {
+      await recordInteraction({
+        user: userId,
+        action: "view",
+        actionId: id,
+        actionType: "question",
+      });
+    }
+  });
 
   const {
     success: areAnswersLoaded,
@@ -37,9 +54,9 @@ const QuestionDetails = async ({ params }: RouteParams) => {
     error: answersError,
   } = await getAnswers({
     questionId: id,
-    page: 1,
+    page,
     pageSize: 10,
-    filter: "latest",
+    filter,
   });
 
   const hasVotedPromise = hasVoted({
@@ -51,7 +68,7 @@ const QuestionDetails = async ({ params }: RouteParams) => {
     questionId: question._id,
   });
 
-  const { author, createdAt, answers, views, tags, content, title } = question;
+  const { author, createdAt, answers, views, tags, content } = question;
 
   return (
     <>
@@ -61,6 +78,7 @@ const QuestionDetails = async ({ params }: RouteParams) => {
             <UserAvatar
               id={author._id}
               name={author.name}
+              imageUrl={author.image}
               className="size-[22px]"
               fallbackClassName="text-[10px]"
             />
@@ -87,6 +105,13 @@ const QuestionDetails = async ({ params }: RouteParams) => {
                 hasSavedQuestionPromise={hasSavedQuestionPromise}
               />
             </Suspense>
+            {author._id === userId && (
+              <EditDeleteAction
+                type="question"
+                itemId={question._id}
+                redirectTo={ROUTES.HOME}
+              />
+            )}
           </div>
         </div>
 
@@ -134,6 +159,9 @@ const QuestionDetails = async ({ params }: RouteParams) => {
 
       <section className="my-5">
         <AllAnswers
+          page={page}
+          isNext={answersResult?.isNext || false}
+          userId={userId}
           data={answersResult?.answers}
           success={areAnswersLoaded}
           error={answersError}
@@ -142,12 +170,16 @@ const QuestionDetails = async ({ params }: RouteParams) => {
       </section>
 
       <section className="my-5">
-        <AnswerForm
-          questionId={question._id}
-          // check this
-          questionTitle={question.title}
-          questionContent={question.content}
-        />
+        {userId ? (
+          <AnswerForm questionId={question._id} />
+        ) : (
+          <p className="paragraph-regular text-dark400_light800">
+            <Link href={ROUTES.SIGN_IN} className="text-link-100">
+              Sign in
+            </Link>{" "}
+            to answer this question.
+          </p>
+        )}
       </section>
     </>
   );
