@@ -7,8 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "seed": "node --env-file-if-exists=.env.local scripts/seed.mjs",
-    "vercel-build": "node scripts/seed.mjs; next build"
+    "seed": "node --env-file-if-exists=.env.local scripts/seed.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.0.1",
